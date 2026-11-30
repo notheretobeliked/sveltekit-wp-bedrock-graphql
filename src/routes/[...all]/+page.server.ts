@@ -1,4 +1,9 @@
-export const prerender = true
+/**
+ * Every published page is prerendered (see `entries`). 'auto' also keeps the route
+ * in the server build, so a page published since the last build renders on
+ * request instead of 404ing while the rebuild it triggered is still running.
+ */
+export const prerender = 'auto'
 
 import { fetchPublishedContent, uriToParam } from '$lib/server/content-index'
 import type { EntryGenerator } from './$types'
@@ -21,23 +26,14 @@ import { error, isHttpError } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
 import type { EditorBlock } from '$lib/types/wp-types'
 import { flatListToHierarchical, normalizeAssetUrlsInObject } from '$lib/server/utilities'
+import { isNotAPage } from '$lib/server/not-a-page'
+import { pageSeo } from '$lib/server/seo'
 
 export const load: PageServerLoad = async function load({ params, url, fetch }) {
 	const uri = `/${params.all || ''}`.replace(/\/+/g, '/') // Normalize multiple slashes
 
-	// Handle system routes and static assets
-	const systemRoutes = [
-		'/.well-known',
-		'/apple-touch-icon',
-		'/favicon',
-		'/robots.txt',
-		'/sitemap.xml'
-	]
-
-	const isSystemRoute = systemRoutes.some(route => uri.startsWith(route))
-	const isStaticAsset = uri.match(/\.(jpg|png|gif|svg|css|js|ico|webp|avif)$/i)
-
-	if (isSystemRoute || isStaticAsset) {
+	// Files, dot-paths and backend probes: answer without asking WordPress.
+	if (isNotAPage(uri)) {
 		error(404, 'Not a page route')
 	}
 
@@ -91,7 +87,9 @@ export const load: PageServerLoad = async function load({ params, url, fetch }) 
 		return {
 			data: pageData.data,
 			uri: uri,
-			editorBlocks: editorBlocks
+			editorBlocks: editorBlocks,
+			seo: pageSeo(node.seo, uri),
+			noindex: node.noindex === true
 		}
 	} catch (err: unknown) {
 		console.error('Server Error:', err)

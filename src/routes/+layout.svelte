@@ -15,11 +15,13 @@
 
 	let { data, children }: Props = $props();
 	let menuItems = $derived(data.menu.menuItems?.nodes)
-	let image = $derived((data.seo.opengraphImage ?? null) as ImageObject | null)
-	let metadescription = $derived((data.seo.metaDesc ?? '') as string)
-	let pageTitle = $derived((data.seo.title ?? '') as string)
-	let siteUrl = $derived((data.seo.opengraphUrl ?? '') as string)
-	let siteTitle = $derived((data.seo.opengraphSiteName ?? '') as string)
+	// The page's own SEO when it has one (the catch-all returns it), else the layout's defaults.
+	let seo = $derived(($page.data.seo ?? data.seo) as Record<string, unknown>)
+	let image = $derived((seo.opengraphImage ?? null) as ImageObject | null)
+	let metadescription = $derived((seo.metaDesc ?? '') as string)
+	let pageTitle = $derived((seo.title ?? '') as string)
+	let siteUrl = $derived((seo.opengraphUrl ?? '') as string)
+	let siteTitle = $derived((seo.opengraphSiteName ?? '') as string)
 	// Optional: analytics are on only when the site sets this.
 	const plausibleDomain = (publicEnv as Record<string, string | undefined>).PUBLIC_PLAUSIBLE_DOMAIN
 
@@ -28,7 +30,7 @@
 	{#if plausibleDomain}
 		<script defer data-domain={plausibleDomain} data-api="/plas/event" src="/plas/script.js"></script>
 	{/if}
-	{#if data.noindex}
+	{#if $page.data.noindex}
 		<!-- Hidden page: built and reachable by URL, but kept out of search engines. -->
 		<meta name="robots" content="noindex" />
 	{/if}

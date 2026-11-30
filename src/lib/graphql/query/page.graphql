@@ -1,9 +1,15 @@
 query PageContent($uri: String = "") {
 	nodeByUri(uri: $uri) {
+		... on ContentNode {
+			noindex
+		}
 		... on Page {
 			id
 			title
 			date
+			seo {
+				...SeoFragment
+			}
 			editorBlocks {
 				...CommonBlockFields
 			}
@@ -12,6 +18,9 @@ query PageContent($uri: String = "") {
 			id
 			title
 			date
+			seo {
+				...SeoFragment
+			}
 			featuredImage {
 				node {
 					altText
@@ -282,6 +291,42 @@ fragment ResolvedPostFields on ResolvedPost {
 			height
 			name
 			mimeType
+		}
+	}
+}
+
+fragment SeoFragment on PostTypeSEO {
+	metaDesc
+	metaKeywords
+	opengraphSiteName
+	opengraphTitle
+	opengraphPublisher
+	opengraphUrl
+	title
+	twitterDescription
+	twitterTitle
+	twitterImage {
+		altText
+		caption
+		mediaDetails {
+			sizes {
+				name
+				sourceUrl
+				width
+				height
+			}
+		}
+	}
+	opengraphImage {
+		altText
+		caption
+		mediaDetails {
+			sizes {
+				name
+				sourceUrl
+				width
+				height
+			}
 		}
 	}
 }

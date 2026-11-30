@@ -118,6 +118,8 @@ export const load: PageServerLoad = async function load({ url }) {
 			uri: '/',
 			editorBlocks: editorBlocks,
 			isPreview: true,
+			// Previews are reachable by URL with a token; keep them out of search engines.
+			noindex: true,
 			authenticated: authResult.authenticated,
 			previewData: {
 				status: node.status || 'unknown',

@@ -1,4 +1,4 @@
-query PageMeta($uri: String!) {
+query PrimaryMenu {
 	menus(where: { location: PRIMARY_NAVIGATION }, first: 1) {
 		nodes {
 			name
@@ -9,57 +9,6 @@ query PageMeta($uri: String!) {
 					order
 					uri
 				}
-			}
-		}
-	}
-	page:nodeByUri(uri: $uri) {
-		... on ContentNode {
-			noindex
-		}
-		... on Page {
-			seo {
-				...SeoFragment
-			}
-		},
-		... on Post {
-			seo {
-				...SeoFragment
-			}
-		}
-	}
-}
-
-fragment SeoFragment on PostTypeSEO {
-	metaDesc
-	metaKeywords
-	opengraphSiteName
-	opengraphTitle
-	opengraphPublisher
-	opengraphUrl
-	title
-	twitterDescription
-	twitterTitle
-	twitterImage {
-		altText
-		caption
-		mediaDetails {
-			sizes {
-				name
-				sourceUrl
-				width
-				height
-			}
-		}
-	}
-	opengraphImage {
-		altText
-		caption
-		mediaDetails {
-			sizes {
-				name
-				sourceUrl
-				width
-				height
 			}
 		}
 	}

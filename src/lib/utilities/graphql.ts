@@ -124,6 +124,9 @@ export async function graphqlQuery(
 			query,
 			variables
 		}),
-		cache: 'no-cache'
+		// 'no-store', not 'no-cache': Cloudflare Workers reject the latter.
+		cache: 'no-store',
+		// A stalled backend fails the request instead of hanging the render (or build).
+		signal: AbortSignal.timeout(20_000)
 	})
 }
