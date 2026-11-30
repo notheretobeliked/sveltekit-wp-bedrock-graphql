@@ -6,6 +6,7 @@
 	import Twitter from '$components/SEO/Twitter.svelte'
 	import OpenGraph from '$components/SEO/OpenGraph.svelte'
 	import Header from '$components/Header.svelte';
+	import * as publicEnv from '$env/static/public'
 
 	interface Props {
 		data: LayoutData;
@@ -19,9 +20,14 @@
 	let pageTitle = $derived((data.seo.title ?? '') as string)
 	let siteUrl = $derived((data.seo.opengraphUrl ?? '') as string)
 	let siteTitle = $derived((data.seo.opengraphSiteName ?? '') as string)
+	// Optional: analytics are on only when the site sets this.
+	const plausibleDomain = (publicEnv as Record<string, string | undefined>).PUBLIC_PLAUSIBLE_DOMAIN
 
 </script>
 <svelte:head>
+	{#if plausibleDomain}
+		<script defer data-domain={plausibleDomain} data-api="/plas/event" src="/plas/script.js"></script>
+	{/if}
 	{#if data.noindex}
 		<!-- Hidden page: built and reachable by URL, but kept out of search engines. -->
 		<meta name="robots" content="noindex" />

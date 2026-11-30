@@ -77,6 +77,7 @@ The repo for the stock Wordpress with required plugins is [here](https://github.
 | `PUBLIC_SITE_URL` | Yes | Public frontend URL (for OpenGraph/meta tags) |
 | `MENU_SLUG` | Yes | WordPress menu slug to query |
 | `CDN_URL` | No | CDN URL for asset rewriting (leave empty for WordPress URLs) |
+| `PUBLIC_PLAUSIBLE_DOMAIN` | No | Plausible site domain; adds the analytics script, proxied through `/plas/*` so ad-blockers don't block it (leave empty for none) |
 | `WP_USERNAME` | No | WordPress username for preview authentication |
 | `WP_APP_PW` | No | WordPress application password for preview authentication |
 
