@@ -19,7 +19,9 @@
 	let seo = $derived(($page.data.seo ?? data.seo) as Record<string, unknown>)
 	let image = $derived((seo.opengraphImage ?? null) as ImageObject | null)
 	let metadescription = $derived((seo.metaDesc ?? '') as string)
-	let pageTitle = $derived((seo.title ?? '') as string)
+	let pageTitle = $derived(
+		$page.error ? ($page.status === 404 ? 'Page not found' : 'Error') : ((seo.title ?? '') as string)
+	)
 	let siteUrl = $derived((seo.opengraphUrl ?? '') as string)
 	let siteTitle = $derived((seo.opengraphSiteName ?? '') as string)
 	// Optional: analytics are on only when the site sets this.
@@ -30,9 +32,11 @@
 	{#if plausibleDomain}
 		<script defer data-domain={plausibleDomain} data-api="/plas/event" src="/plas/script.js"></script>
 	{/if}
-	{#if $page.data.noindex}
-		<!-- Hidden page: built and reachable by URL, but kept out of search engines. -->
+	{#if $page.data.noindex || $page.error}
+		<!-- Hidden page or error: reachable by URL, but kept out of search engines. -->
 		<meta name="robots" content="noindex" />
+	{:else if siteUrl}
+		<link rel="canonical" href={siteUrl} />
 	{/if}
 </svelte:head>
 <Header {menuItems} {siteTitle}/>

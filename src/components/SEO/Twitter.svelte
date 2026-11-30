@@ -35,8 +35,8 @@
   <meta name="twitter:title" content={pageTitle} />
   <meta name="twitter:description" content={metadescription} />
   <meta name="twitter:url" content={siteUrl} />
-  {#if image}
+  {#if imageUrl}
     <meta name="twitter:image" content={imageUrl} />
-    <meta name="twitter:image:alt" content={image.altText} />
+    <meta name="twitter:image:alt" content={image?.altText ?? ''} />
   {/if}
 </svelte:head>

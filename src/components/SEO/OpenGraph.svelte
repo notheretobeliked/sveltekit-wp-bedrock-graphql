@@ -18,9 +18,9 @@
   let {
     image,
     metadescription,
-    ogLanguage = 'en_UK',
+    ogLanguage = 'en_GB',
     pageTitle,
-    siteTitle = 'Not here to be liked',
+    siteTitle = '',
     siteUrl
   }: Props = $props();
 
@@ -42,7 +42,9 @@
   <meta name="msapplication-TileColor" content="#da532c">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content={metadescription} />
-  <meta property="og:site_name" content={siteTitle} />
+  {#if siteTitle}
+    <meta property="og:site_name" content={siteTitle} />
+  {/if}
   <meta property="og:locale" content={ogLanguage} />
   <meta property="og:url" content={siteUrl} />
   <meta property="og:type" content="website" />
