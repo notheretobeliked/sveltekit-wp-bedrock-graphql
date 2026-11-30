@@ -13,7 +13,7 @@ const config = {
 		},
 		prerender: {
 			handleMissingId: 'warn',
-			entries: ['/']
+			entries: ['/', '/sitemap.xml', '/robots.txt']
 		}
 	}
 }

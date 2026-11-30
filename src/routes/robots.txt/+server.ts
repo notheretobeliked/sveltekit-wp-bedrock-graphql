@@ -1,6 +1,8 @@
 import { PUBLIC_SITE_URL } from '$env/static/public'
 import type { RequestHandler } from './$types'
 
+export const prerender = true
+
 export const GET: RequestHandler = async () => {
 	const siteUrl = PUBLIC_SITE_URL.replace(/\/$/, '')
 

@@ -2,6 +2,10 @@ import { PUBLIC_SITE_URL } from '$env/static/public'
 import { fetchPublishedContent, indexable } from '$lib/server/content-index'
 import type { RequestHandler } from './$types'
 
+// Built with the site: content changes trigger a rebuild, so it is never stale,
+// and serving it costs no server request or WordPress query.
+export const prerender = true
+
 export const GET: RequestHandler = async () => {
 	const siteUrl = PUBLIC_SITE_URL.replace(/\/$/, '')
 	// Hidden pages (noindex) are still built, just not listed.
