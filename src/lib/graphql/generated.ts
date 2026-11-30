@@ -785,7 +785,7 @@ export type CommentToCommentConnectionPageInfo = CommentConnectionPageInfo & Pag
 
 /** Arguments for filtering the CommentToCommentConnection connection */
 export type CommentToCommentConnectionWhereArgs = {
-  /** Comment author email address. */
+  /** Comment author email address. Only users who can moderate comments can filter by this; for other users it matches no comments. */
   authorEmail?: InputMaybe<Scalars['String']['input']>;
   /** Array of author IDs to include comments for. */
   authorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -797,9 +797,9 @@ export type CommentToCommentConnectionWhereArgs = {
   commentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of IDs of users whose unapproved comments will be returned by the query regardless of status. */
   commentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Include comments of a given type. */
+  /** Include comments of a given type. Notes are only returned to users who can edit them. */
   commentType?: InputMaybe<Scalars['String']['input']>;
-  /** Include comments from a given array of comment types. */
+  /** Include comments from a given array of comment types. Notes are only returned to users who can edit them. */
   commentTypeIn?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** Exclude comments from a given array of comment types. */
   commentTypeNotIn?: InputMaybe<Scalars['String']['input']>;
@@ -809,9 +809,9 @@ export type CommentToCommentConnectionWhereArgs = {
   contentAuthorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of author IDs *not* to retrieve comments for. */
   contentAuthorNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Limit results to those affiliated with a given content object ID. */
+  /** Limit results to those affiliated with a given content object ID. For users who cannot moderate comments, content they cannot see matches no comments. */
   contentId?: InputMaybe<Scalars['ID']['input']>;
-  /** Array of content object IDs to include affiliated comments for. */
+  /** Array of content object IDs to include affiliated comments for. For users who cannot moderate comments, content they cannot see is ignored. */
   contentIdIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of content object IDs to exclude affiliated comments for. */
   contentIdNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -819,7 +819,7 @@ export type CommentToCommentConnectionWhereArgs = {
   contentName?: InputMaybe<Scalars['String']['input']>;
   /** Content Object parent ID to retrieve affiliated comments for. */
   contentParent?: InputMaybe<Scalars['Int']['input']>;
-  /** Array of content object statuses to retrieve affiliated comments for. Pass 'any' to match any value. */
+  /** Array of content object statuses to retrieve affiliated comments for. Users who cannot moderate comments can only filter by published statuses: other statuses are ignored, and when none remain no comments are returned. */
   contentStatus?: InputMaybe<Array<InputMaybe<PostStatusEnum>>>;
   /** Content object type or array of types to retrieve affiliated comments for. Pass 'any' to match any value. */
   contentType?: InputMaybe<Array<InputMaybe<ContentTypeEnum>>>;
@@ -829,7 +829,7 @@ export type CommentToCommentConnectionWhereArgs = {
   karma?: InputMaybe<Scalars['Int']['input']>;
   /** The cardinality of the order of the connection */
   order?: InputMaybe<OrderEnum>;
-  /** Field to order the comments by. */
+  /** Field to order the comments by. Ordering by the author email, the author IP address or the user agent requires permission to moderate comments; for other users, comments are ordered by date instead. */
   orderby?: InputMaybe<CommentsConnectionOrderbyEnum>;
   /** Parent ID of comment to retrieve children of. */
   parent?: InputMaybe<Scalars['Int']['input']>;
@@ -837,14 +837,14 @@ export type CommentToCommentConnectionWhereArgs = {
   parentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of parent IDs of comments *not* to retrieve children for. */
   parentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Search term(s) to retrieve matching comments for. */
+  /** Search term(s) to retrieve matching comments for. For users who cannot moderate comments, only the comment content and the author name and URL are searched. */
   search?: InputMaybe<Scalars['String']['input']>;
   /**
-   * Comment status to limit results by.
+   * Comment status to limit results by. Users who cannot moderate comments can only filter by approved comments.
    * @deprecated Deprecated in favor of statusIn which accepts a list of one or more CommentStatusEnum values instead of a string
    */
   status?: InputMaybe<Scalars['String']['input']>;
-  /** One or more Comment Statuses to limit results by */
+  /** One or more Comment Statuses to limit results by. Users who cannot moderate comments can only filter by APPROVE: other statuses are ignored, and when none remain no comments are returned. */
   statusIn?: InputMaybe<Array<InputMaybe<CommentStatusEnum>>>;
   /** Include comments for a specific user ID. */
   userId?: InputMaybe<Scalars['ID']['input']>;
@@ -887,7 +887,7 @@ export type CommentToParentCommentConnectionEdge = CommentConnectionEdge & Edge 
 
 /** Arguments for filtering the CommentToParentCommentConnection connection */
 export type CommentToParentCommentConnectionWhereArgs = {
-  /** Comment author email address. */
+  /** Comment author email address. Only users who can moderate comments can filter by this; for other users it matches no comments. */
   authorEmail?: InputMaybe<Scalars['String']['input']>;
   /** Array of author IDs to include comments for. */
   authorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -899,9 +899,9 @@ export type CommentToParentCommentConnectionWhereArgs = {
   commentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of IDs of users whose unapproved comments will be returned by the query regardless of status. */
   commentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Include comments of a given type. */
+  /** Include comments of a given type. Notes are only returned to users who can edit them. */
   commentType?: InputMaybe<Scalars['String']['input']>;
-  /** Include comments from a given array of comment types. */
+  /** Include comments from a given array of comment types. Notes are only returned to users who can edit them. */
   commentTypeIn?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** Exclude comments from a given array of comment types. */
   commentTypeNotIn?: InputMaybe<Scalars['String']['input']>;
@@ -911,9 +911,9 @@ export type CommentToParentCommentConnectionWhereArgs = {
   contentAuthorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of author IDs *not* to retrieve comments for. */
   contentAuthorNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Limit results to those affiliated with a given content object ID. */
+  /** Limit results to those affiliated with a given content object ID. For users who cannot moderate comments, content they cannot see matches no comments. */
   contentId?: InputMaybe<Scalars['ID']['input']>;
-  /** Array of content object IDs to include affiliated comments for. */
+  /** Array of content object IDs to include affiliated comments for. For users who cannot moderate comments, content they cannot see is ignored. */
   contentIdIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of content object IDs to exclude affiliated comments for. */
   contentIdNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -921,7 +921,7 @@ export type CommentToParentCommentConnectionWhereArgs = {
   contentName?: InputMaybe<Scalars['String']['input']>;
   /** Content Object parent ID to retrieve affiliated comments for. */
   contentParent?: InputMaybe<Scalars['Int']['input']>;
-  /** Array of content object statuses to retrieve affiliated comments for. Pass 'any' to match any value. */
+  /** Array of content object statuses to retrieve affiliated comments for. Users who cannot moderate comments can only filter by published statuses: other statuses are ignored, and when none remain no comments are returned. */
   contentStatus?: InputMaybe<Array<InputMaybe<PostStatusEnum>>>;
   /** Content object type or array of types to retrieve affiliated comments for. Pass 'any' to match any value. */
   contentType?: InputMaybe<Array<InputMaybe<ContentTypeEnum>>>;
@@ -931,7 +931,7 @@ export type CommentToParentCommentConnectionWhereArgs = {
   karma?: InputMaybe<Scalars['Int']['input']>;
   /** The cardinality of the order of the connection */
   order?: InputMaybe<OrderEnum>;
-  /** Field to order the comments by. */
+  /** Field to order the comments by. Ordering by the author email, the author IP address or the user agent requires permission to moderate comments; for other users, comments are ordered by date instead. */
   orderby?: InputMaybe<CommentsConnectionOrderbyEnum>;
   /** Parent ID of comment to retrieve children of. */
   parent?: InputMaybe<Scalars['Int']['input']>;
@@ -939,14 +939,14 @@ export type CommentToParentCommentConnectionWhereArgs = {
   parentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of parent IDs of comments *not* to retrieve children for. */
   parentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Search term(s) to retrieve matching comments for. */
+  /** Search term(s) to retrieve matching comments for. For users who cannot moderate comments, only the comment content and the author name and URL are searched. */
   search?: InputMaybe<Scalars['String']['input']>;
   /**
-   * Comment status to limit results by.
+   * Comment status to limit results by. Users who cannot moderate comments can only filter by approved comments.
    * @deprecated Deprecated in favor of statusIn which accepts a list of one or more CommentStatusEnum values instead of a string
    */
   status?: InputMaybe<Scalars['String']['input']>;
-  /** One or more Comment Statuses to limit results by */
+  /** One or more Comment Statuses to limit results by. Users who cannot moderate comments can only filter by APPROVE: other statuses are ignored, and when none remain no comments are returned. */
   statusIn?: InputMaybe<Array<InputMaybe<CommentStatusEnum>>>;
   /** Include comments for a specific user ID. */
   userId?: InputMaybe<Scalars['ID']['input']>;
@@ -980,15 +980,15 @@ export type CommenterConnectionEdge = {
 
 /** Sorting attributes for comment collections. Specifies which comment property determines the order of results. */
 export enum CommentsConnectionOrderbyEnum {
-  /** Order by browser user agent of the commenter. */
+  /** Order by browser user agent of the commenter. Requires permission to moderate comments; for other users, comments are ordered by date instead. */
   CommentAgent = 'COMMENT_AGENT',
   /** Order by approval status of the comment. */
   CommentApproved = 'COMMENT_APPROVED',
   /** Order by name of the comment author. */
   CommentAuthor = 'COMMENT_AUTHOR',
-  /** Order by e-mail of the comment author. */
+  /** Order by e-mail of the comment author. Requires permission to moderate comments; for other users, comments are ordered by date instead. */
   CommentAuthorEmail = 'COMMENT_AUTHOR_EMAIL',
-  /** Order by IP address of the comment author. */
+  /** Order by IP address of the comment author. Requires permission to moderate comments; for other users, comments are ordered by date instead. */
   CommentAuthorIp = 'COMMENT_AUTHOR_IP',
   /** Order by URL address of the comment author. */
   CommentAuthorUrl = 'COMMENT_AUTHOR_URL',
@@ -2153,6 +2153,8 @@ export type CoreButtonAttributes = BlockWithSupportsAnchor & {
   tagName: Scalars['String']['output'];
   /** The &quot;text&quot; field on the &quot;CoreButtonAttributes&quot; block or block attributes */
   text?: Maybe<Scalars['String']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreButtonAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreButtonAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
   /** The &quot;title&quot; field on the &quot;CoreButtonAttributes&quot; block or block attributes */
@@ -2603,6 +2605,8 @@ export type CoreCommentAuthorNameAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreCommentAuthorNameAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreCommentAuthorNameAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreCommentAuthorNameAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -2659,6 +2663,8 @@ export type CoreCommentContentAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreCommentContentAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreCommentContentAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreCommentContentAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -2719,6 +2725,8 @@ export type CoreCommentDateAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreCommentDateAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreCommentDateAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreCommentDateAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -2777,6 +2785,8 @@ export type CoreCommentEditLinkAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreCommentEditLinkAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreCommentEditLinkAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
 };
 
 /** A block used for editing the site */
@@ -2831,6 +2841,8 @@ export type CoreCommentReplyLinkAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreCommentReplyLinkAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreCommentReplyLinkAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
 };
 
 /** A block used for editing the site */
@@ -3229,6 +3241,8 @@ export type CoreCommentsTitleAttributes = BlockWithSupportsAnchor & {
   showPostTitle: Scalars['Boolean']['output'];
   /** The &quot;style&quot; field on the &quot;CoreCommentsTitleAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreCommentsTitleAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreCommentsTitleAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -3872,6 +3886,8 @@ export type CoreHeadingAttributes = BlockWithSupportsAnchor & {
   placeholder?: Maybe<Scalars['String']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreHeadingAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreHeadingAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreHeadingAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -5240,6 +5256,8 @@ export type CoreParagraphAttributes = BlockWithSupportsAnchor & {
   placeholder?: Maybe<Scalars['String']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreParagraphAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreParagraphAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreParagraphAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -5552,6 +5570,8 @@ export type CorePostAuthorBiographyAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CorePostAuthorBiographyAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostAuthorBiographyAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostAuthorBiographyAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -5612,6 +5632,8 @@ export type CorePostAuthorNameAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CorePostAuthorNameAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostAuthorNameAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostAuthorNameAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -5720,6 +5742,8 @@ export type CorePostCommentsCountAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CorePostCommentsCountAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostCommentsCountAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostCommentsCountAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -5774,6 +5798,8 @@ export type CorePostCommentsFormAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CorePostCommentsFormAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostCommentsFormAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostCommentsFormAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -5828,6 +5854,8 @@ export type CorePostCommentsLinkAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CorePostCommentsLinkAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostCommentsLinkAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
 };
 
 /** A block used for editing the site */
@@ -5950,6 +5978,8 @@ export type CorePostDateAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CorePostDateAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostDateAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostDateAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -6012,6 +6042,8 @@ export type CorePostExcerptAttributes = BlockWithSupportsAnchor & {
   showMoreOnNewLine: Scalars['Boolean']['output'];
   /** The &quot;style&quot; field on the &quot;CorePostExcerptAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostExcerptAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostExcerptAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -6150,6 +6182,8 @@ export type CorePostNavigationLinkAttributes = BlockWithSupportsAnchor & {
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;taxonomy&quot; field on the &quot;CorePostNavigationLinkAttributes&quot; block or block attributes */
   taxonomy: Scalars['String']['output'];
+  /** The &quot;textAlign&quot; field on the &quot;CorePostNavigationLinkAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostNavigationLinkAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
   /** The &quot;type&quot; field on the &quot;CorePostNavigationLinkAttributes&quot; block or block attributes */
@@ -6293,6 +6327,8 @@ export type CorePostTermsAttributes = BlockWithSupportsAnchor & {
   suffix: Scalars['String']['output'];
   /** The &quot;term&quot; field on the &quot;CorePostTermsAttributes&quot; block or block attributes */
   term?: Maybe<Scalars['String']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostTermsAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostTermsAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -6399,6 +6435,8 @@ export type CorePostTimeToReadAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CorePostTimeToReadAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostTimeToReadAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostTimeToReadAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -6469,6 +6507,8 @@ export type CorePostTitleAttributes = BlockWithSupportsAnchor & {
   rel: Scalars['String']['output'];
   /** The &quot;style&quot; field on the &quot;CorePostTitleAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePostTitleAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePostTitleAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -6587,6 +6627,8 @@ export type CorePullquoteAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CorePullquoteAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CorePullquoteAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CorePullquoteAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
   /** The &quot;value&quot; field on the &quot;CorePullquoteAttributes&quot; block or block attributes */
@@ -6995,6 +7037,8 @@ export type CoreQueryTitleAttributes = BlockWithSupportsAnchor & {
   showSearchTerm: Scalars['Boolean']['output'];
   /** The &quot;style&quot; field on the &quot;CoreQueryTitleAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreQueryTitleAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreQueryTitleAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
   /** The &quot;type&quot; field on the &quot;CoreQueryTitleAttributes&quot; block or block attributes */
@@ -7547,6 +7591,8 @@ export type CoreSiteTaglineAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreSiteTaglineAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreSiteTaglineAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreSiteTaglineAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -7613,6 +7659,8 @@ export type CoreSiteTitleAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreSiteTitleAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreSiteTitleAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreSiteTitleAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -8378,6 +8426,8 @@ export type CoreTermDescriptionAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreTermDescriptionAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreTermDescriptionAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreTermDescriptionAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -8442,6 +8492,8 @@ export type CoreTermNameAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreTermNameAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreTermNameAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreTermNameAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -8665,6 +8717,8 @@ export type CoreVerseAttributes = BlockWithSupportsAnchor & {
   metadata?: Maybe<Scalars['BlockAttributesObject']['output']>;
   /** The &quot;style&quot; field on the &quot;CoreVerseAttributes&quot; block or block attributes */
   style?: Maybe<Scalars['BlockAttributesObject']['output']>;
+  /** The &quot;textAlign&quot; field on the &quot;CoreVerseAttributes&quot; block or block attributes */
+  textAlign?: Maybe<Scalars['String']['output']>;
   /** The &quot;textColor&quot; field on the &quot;CoreVerseAttributes&quot; block or block attributes */
   textColor?: Maybe<Scalars['String']['output']>;
 };
@@ -10332,7 +10386,7 @@ export type MediaItemToCommentConnectionPageInfo = CommentConnectionPageInfo & P
 
 /** Arguments for filtering the MediaItemToCommentConnection connection */
 export type MediaItemToCommentConnectionWhereArgs = {
-  /** Comment author email address. */
+  /** Comment author email address. Only users who can moderate comments can filter by this; for other users it matches no comments. */
   authorEmail?: InputMaybe<Scalars['String']['input']>;
   /** Array of author IDs to include comments for. */
   authorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -10344,9 +10398,9 @@ export type MediaItemToCommentConnectionWhereArgs = {
   commentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of IDs of users whose unapproved comments will be returned by the query regardless of status. */
   commentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Include comments of a given type. */
+  /** Include comments of a given type. Notes are only returned to users who can edit them. */
   commentType?: InputMaybe<Scalars['String']['input']>;
-  /** Include comments from a given array of comment types. */
+  /** Include comments from a given array of comment types. Notes are only returned to users who can edit them. */
   commentTypeIn?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** Exclude comments from a given array of comment types. */
   commentTypeNotIn?: InputMaybe<Scalars['String']['input']>;
@@ -10356,9 +10410,9 @@ export type MediaItemToCommentConnectionWhereArgs = {
   contentAuthorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of author IDs *not* to retrieve comments for. */
   contentAuthorNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Limit results to those affiliated with a given content object ID. */
+  /** Limit results to those affiliated with a given content object ID. For users who cannot moderate comments, content they cannot see matches no comments. */
   contentId?: InputMaybe<Scalars['ID']['input']>;
-  /** Array of content object IDs to include affiliated comments for. */
+  /** Array of content object IDs to include affiliated comments for. For users who cannot moderate comments, content they cannot see is ignored. */
   contentIdIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of content object IDs to exclude affiliated comments for. */
   contentIdNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -10366,7 +10420,7 @@ export type MediaItemToCommentConnectionWhereArgs = {
   contentName?: InputMaybe<Scalars['String']['input']>;
   /** Content Object parent ID to retrieve affiliated comments for. */
   contentParent?: InputMaybe<Scalars['Int']['input']>;
-  /** Array of content object statuses to retrieve affiliated comments for. Pass 'any' to match any value. */
+  /** Array of content object statuses to retrieve affiliated comments for. Users who cannot moderate comments can only filter by published statuses: other statuses are ignored, and when none remain no comments are returned. */
   contentStatus?: InputMaybe<Array<InputMaybe<PostStatusEnum>>>;
   /** Content object type or array of types to retrieve affiliated comments for. Pass 'any' to match any value. */
   contentType?: InputMaybe<Array<InputMaybe<ContentTypeEnum>>>;
@@ -10376,7 +10430,7 @@ export type MediaItemToCommentConnectionWhereArgs = {
   karma?: InputMaybe<Scalars['Int']['input']>;
   /** The cardinality of the order of the connection */
   order?: InputMaybe<OrderEnum>;
-  /** Field to order the comments by. */
+  /** Field to order the comments by. Ordering by the author email, the author IP address or the user agent requires permission to moderate comments; for other users, comments are ordered by date instead. */
   orderby?: InputMaybe<CommentsConnectionOrderbyEnum>;
   /** Parent ID of comment to retrieve children of. */
   parent?: InputMaybe<Scalars['Int']['input']>;
@@ -10384,14 +10438,14 @@ export type MediaItemToCommentConnectionWhereArgs = {
   parentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of parent IDs of comments *not* to retrieve children for. */
   parentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Search term(s) to retrieve matching comments for. */
+  /** Search term(s) to retrieve matching comments for. For users who cannot moderate comments, only the comment content and the author name and URL are searched. */
   search?: InputMaybe<Scalars['String']['input']>;
   /**
-   * Comment status to limit results by.
+   * Comment status to limit results by. Users who cannot moderate comments can only filter by approved comments.
    * @deprecated Deprecated in favor of statusIn which accepts a list of one or more CommentStatusEnum values instead of a string
    */
   status?: InputMaybe<Scalars['String']['input']>;
-  /** One or more Comment Statuses to limit results by */
+  /** One or more Comment Statuses to limit results by. Users who cannot moderate comments can only filter by APPROVE: other statuses are ignored, and when none remain no comments are returned. */
   statusIn?: InputMaybe<Array<InputMaybe<CommentStatusEnum>>>;
   /** Include comments for a specific user ID. */
   userId?: InputMaybe<Scalars['ID']['input']>;
@@ -11458,7 +11512,7 @@ export type PageToCommentConnectionPageInfo = CommentConnectionPageInfo & PageIn
 
 /** Arguments for filtering the PageToCommentConnection connection */
 export type PageToCommentConnectionWhereArgs = {
-  /** Comment author email address. */
+  /** Comment author email address. Only users who can moderate comments can filter by this; for other users it matches no comments. */
   authorEmail?: InputMaybe<Scalars['String']['input']>;
   /** Array of author IDs to include comments for. */
   authorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -11470,9 +11524,9 @@ export type PageToCommentConnectionWhereArgs = {
   commentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of IDs of users whose unapproved comments will be returned by the query regardless of status. */
   commentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Include comments of a given type. */
+  /** Include comments of a given type. Notes are only returned to users who can edit them. */
   commentType?: InputMaybe<Scalars['String']['input']>;
-  /** Include comments from a given array of comment types. */
+  /** Include comments from a given array of comment types. Notes are only returned to users who can edit them. */
   commentTypeIn?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** Exclude comments from a given array of comment types. */
   commentTypeNotIn?: InputMaybe<Scalars['String']['input']>;
@@ -11482,9 +11536,9 @@ export type PageToCommentConnectionWhereArgs = {
   contentAuthorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of author IDs *not* to retrieve comments for. */
   contentAuthorNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Limit results to those affiliated with a given content object ID. */
+  /** Limit results to those affiliated with a given content object ID. For users who cannot moderate comments, content they cannot see matches no comments. */
   contentId?: InputMaybe<Scalars['ID']['input']>;
-  /** Array of content object IDs to include affiliated comments for. */
+  /** Array of content object IDs to include affiliated comments for. For users who cannot moderate comments, content they cannot see is ignored. */
   contentIdIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of content object IDs to exclude affiliated comments for. */
   contentIdNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -11492,7 +11546,7 @@ export type PageToCommentConnectionWhereArgs = {
   contentName?: InputMaybe<Scalars['String']['input']>;
   /** Content Object parent ID to retrieve affiliated comments for. */
   contentParent?: InputMaybe<Scalars['Int']['input']>;
-  /** Array of content object statuses to retrieve affiliated comments for. Pass 'any' to match any value. */
+  /** Array of content object statuses to retrieve affiliated comments for. Users who cannot moderate comments can only filter by published statuses: other statuses are ignored, and when none remain no comments are returned. */
   contentStatus?: InputMaybe<Array<InputMaybe<PostStatusEnum>>>;
   /** Content object type or array of types to retrieve affiliated comments for. Pass 'any' to match any value. */
   contentType?: InputMaybe<Array<InputMaybe<ContentTypeEnum>>>;
@@ -11502,7 +11556,7 @@ export type PageToCommentConnectionWhereArgs = {
   karma?: InputMaybe<Scalars['Int']['input']>;
   /** The cardinality of the order of the connection */
   order?: InputMaybe<OrderEnum>;
-  /** Field to order the comments by. */
+  /** Field to order the comments by. Ordering by the author email, the author IP address or the user agent requires permission to moderate comments; for other users, comments are ordered by date instead. */
   orderby?: InputMaybe<CommentsConnectionOrderbyEnum>;
   /** Parent ID of comment to retrieve children of. */
   parent?: InputMaybe<Scalars['Int']['input']>;
@@ -11510,14 +11564,14 @@ export type PageToCommentConnectionWhereArgs = {
   parentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of parent IDs of comments *not* to retrieve children for. */
   parentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Search term(s) to retrieve matching comments for. */
+  /** Search term(s) to retrieve matching comments for. For users who cannot moderate comments, only the comment content and the author name and URL are searched. */
   search?: InputMaybe<Scalars['String']['input']>;
   /**
-   * Comment status to limit results by.
+   * Comment status to limit results by. Users who cannot moderate comments can only filter by approved comments.
    * @deprecated Deprecated in favor of statusIn which accepts a list of one or more CommentStatusEnum values instead of a string
    */
   status?: InputMaybe<Scalars['String']['input']>;
-  /** One or more Comment Statuses to limit results by */
+  /** One or more Comment Statuses to limit results by. Users who cannot moderate comments can only filter by APPROVE: other statuses are ignored, and when none remain no comments are returned. */
   statusIn?: InputMaybe<Array<InputMaybe<CommentStatusEnum>>>;
   /** Include comments for a specific user ID. */
   userId?: InputMaybe<Scalars['ID']['input']>;
@@ -12616,7 +12670,7 @@ export type PostToCommentConnectionPageInfo = CommentConnectionPageInfo & PageIn
 
 /** Arguments for filtering the PostToCommentConnection connection */
 export type PostToCommentConnectionWhereArgs = {
-  /** Comment author email address. */
+  /** Comment author email address. Only users who can moderate comments can filter by this; for other users it matches no comments. */
   authorEmail?: InputMaybe<Scalars['String']['input']>;
   /** Array of author IDs to include comments for. */
   authorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -12628,9 +12682,9 @@ export type PostToCommentConnectionWhereArgs = {
   commentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of IDs of users whose unapproved comments will be returned by the query regardless of status. */
   commentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Include comments of a given type. */
+  /** Include comments of a given type. Notes are only returned to users who can edit them. */
   commentType?: InputMaybe<Scalars['String']['input']>;
-  /** Include comments from a given array of comment types. */
+  /** Include comments from a given array of comment types. Notes are only returned to users who can edit them. */
   commentTypeIn?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** Exclude comments from a given array of comment types. */
   commentTypeNotIn?: InputMaybe<Scalars['String']['input']>;
@@ -12640,9 +12694,9 @@ export type PostToCommentConnectionWhereArgs = {
   contentAuthorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of author IDs *not* to retrieve comments for. */
   contentAuthorNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Limit results to those affiliated with a given content object ID. */
+  /** Limit results to those affiliated with a given content object ID. For users who cannot moderate comments, content they cannot see matches no comments. */
   contentId?: InputMaybe<Scalars['ID']['input']>;
-  /** Array of content object IDs to include affiliated comments for. */
+  /** Array of content object IDs to include affiliated comments for. For users who cannot moderate comments, content they cannot see is ignored. */
   contentIdIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of content object IDs to exclude affiliated comments for. */
   contentIdNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -12650,7 +12704,7 @@ export type PostToCommentConnectionWhereArgs = {
   contentName?: InputMaybe<Scalars['String']['input']>;
   /** Content Object parent ID to retrieve affiliated comments for. */
   contentParent?: InputMaybe<Scalars['Int']['input']>;
-  /** Array of content object statuses to retrieve affiliated comments for. Pass 'any' to match any value. */
+  /** Array of content object statuses to retrieve affiliated comments for. Users who cannot moderate comments can only filter by published statuses: other statuses are ignored, and when none remain no comments are returned. */
   contentStatus?: InputMaybe<Array<InputMaybe<PostStatusEnum>>>;
   /** Content object type or array of types to retrieve affiliated comments for. Pass 'any' to match any value. */
   contentType?: InputMaybe<Array<InputMaybe<ContentTypeEnum>>>;
@@ -12660,7 +12714,7 @@ export type PostToCommentConnectionWhereArgs = {
   karma?: InputMaybe<Scalars['Int']['input']>;
   /** The cardinality of the order of the connection */
   order?: InputMaybe<OrderEnum>;
-  /** Field to order the comments by. */
+  /** Field to order the comments by. Ordering by the author email, the author IP address or the user agent requires permission to moderate comments; for other users, comments are ordered by date instead. */
   orderby?: InputMaybe<CommentsConnectionOrderbyEnum>;
   /** Parent ID of comment to retrieve children of. */
   parent?: InputMaybe<Scalars['Int']['input']>;
@@ -12668,14 +12722,14 @@ export type PostToCommentConnectionWhereArgs = {
   parentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of parent IDs of comments *not* to retrieve children for. */
   parentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Search term(s) to retrieve matching comments for. */
+  /** Search term(s) to retrieve matching comments for. For users who cannot moderate comments, only the comment content and the author name and URL are searched. */
   search?: InputMaybe<Scalars['String']['input']>;
   /**
-   * Comment status to limit results by.
+   * Comment status to limit results by. Users who cannot moderate comments can only filter by approved comments.
    * @deprecated Deprecated in favor of statusIn which accepts a list of one or more CommentStatusEnum values instead of a string
    */
   status?: InputMaybe<Scalars['String']['input']>;
-  /** One or more Comment Statuses to limit results by */
+  /** One or more Comment Statuses to limit results by. Users who cannot moderate comments can only filter by APPROVE: other statuses are ignored, and when none remain no comments are returned. */
   statusIn?: InputMaybe<Array<InputMaybe<CommentStatusEnum>>>;
   /** Include comments for a specific user ID. */
   userId?: InputMaybe<Scalars['ID']['input']>;
@@ -13206,6 +13260,14 @@ export type Previewable = {
   /** Whether the object is a node in the preview state */
   previewRevisionId?: Maybe<Scalars['ID']['output']>;
 };
+
+/** Content types that can have published content. Unlike ContentTypeEnum, media items are excluded since they are never published. */
+export enum PublishableContentTypeEnum {
+  /** The Type of Content object */
+  Page = 'PAGE',
+  /** The Type of Content object */
+  Post = 'POST'
+}
 
 /** The reading setting type */
 export type ReadingSettings = Node & {
@@ -14203,7 +14265,7 @@ export type RootQueryToCommentConnectionPageInfo = CommentConnectionPageInfo & P
 
 /** Arguments for filtering the RootQueryToCommentConnection connection */
 export type RootQueryToCommentConnectionWhereArgs = {
-  /** Comment author email address. */
+  /** Comment author email address. Only users who can moderate comments can filter by this; for other users it matches no comments. */
   authorEmail?: InputMaybe<Scalars['String']['input']>;
   /** Array of author IDs to include comments for. */
   authorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -14215,9 +14277,9 @@ export type RootQueryToCommentConnectionWhereArgs = {
   commentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of IDs of users whose unapproved comments will be returned by the query regardless of status. */
   commentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Include comments of a given type. */
+  /** Include comments of a given type. Notes are only returned to users who can edit them. */
   commentType?: InputMaybe<Scalars['String']['input']>;
-  /** Include comments from a given array of comment types. */
+  /** Include comments from a given array of comment types. Notes are only returned to users who can edit them. */
   commentTypeIn?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** Exclude comments from a given array of comment types. */
   commentTypeNotIn?: InputMaybe<Scalars['String']['input']>;
@@ -14227,9 +14289,9 @@ export type RootQueryToCommentConnectionWhereArgs = {
   contentAuthorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of author IDs *not* to retrieve comments for. */
   contentAuthorNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Limit results to those affiliated with a given content object ID. */
+  /** Limit results to those affiliated with a given content object ID. For users who cannot moderate comments, content they cannot see matches no comments. */
   contentId?: InputMaybe<Scalars['ID']['input']>;
-  /** Array of content object IDs to include affiliated comments for. */
+  /** Array of content object IDs to include affiliated comments for. For users who cannot moderate comments, content they cannot see is ignored. */
   contentIdIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of content object IDs to exclude affiliated comments for. */
   contentIdNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -14237,7 +14299,7 @@ export type RootQueryToCommentConnectionWhereArgs = {
   contentName?: InputMaybe<Scalars['String']['input']>;
   /** Content Object parent ID to retrieve affiliated comments for. */
   contentParent?: InputMaybe<Scalars['Int']['input']>;
-  /** Array of content object statuses to retrieve affiliated comments for. Pass 'any' to match any value. */
+  /** Array of content object statuses to retrieve affiliated comments for. Users who cannot moderate comments can only filter by published statuses: other statuses are ignored, and when none remain no comments are returned. */
   contentStatus?: InputMaybe<Array<InputMaybe<PostStatusEnum>>>;
   /** Content object type or array of types to retrieve affiliated comments for. Pass 'any' to match any value. */
   contentType?: InputMaybe<Array<InputMaybe<ContentTypeEnum>>>;
@@ -14247,7 +14309,7 @@ export type RootQueryToCommentConnectionWhereArgs = {
   karma?: InputMaybe<Scalars['Int']['input']>;
   /** The cardinality of the order of the connection */
   order?: InputMaybe<OrderEnum>;
-  /** Field to order the comments by. */
+  /** Field to order the comments by. Ordering by the author email, the author IP address or the user agent requires permission to moderate comments; for other users, comments are ordered by date instead. */
   orderby?: InputMaybe<CommentsConnectionOrderbyEnum>;
   /** Parent ID of comment to retrieve children of. */
   parent?: InputMaybe<Scalars['Int']['input']>;
@@ -14255,14 +14317,14 @@ export type RootQueryToCommentConnectionWhereArgs = {
   parentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of parent IDs of comments *not* to retrieve children for. */
   parentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Search term(s) to retrieve matching comments for. */
+  /** Search term(s) to retrieve matching comments for. For users who cannot moderate comments, only the comment content and the author name and URL are searched. */
   search?: InputMaybe<Scalars['String']['input']>;
   /**
-   * Comment status to limit results by.
+   * Comment status to limit results by. Users who cannot moderate comments can only filter by approved comments.
    * @deprecated Deprecated in favor of statusIn which accepts a list of one or more CommentStatusEnum values instead of a string
    */
   status?: InputMaybe<Scalars['String']['input']>;
-  /** One or more Comment Statuses to limit results by */
+  /** One or more Comment Statuses to limit results by. Users who cannot moderate comments can only filter by APPROVE: other statuses are ignored, and when none remain no comments are returned. */
   statusIn?: InputMaybe<Array<InputMaybe<CommentStatusEnum>>>;
   /** Include comments for a specific user ID. */
   userId?: InputMaybe<Scalars['ID']['input']>;
@@ -15318,7 +15380,12 @@ export type RootQueryToUserConnectionPageInfo = PageInfo & UserConnectionPageInf
 export type RootQueryToUserConnectionWhereArgs = {
   /** Array of userIds to exclude. */
   exclude?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
-  /** Pass an array of post types to filter results to users who have published posts in those post types. */
+  /** Limit results to users who have published content of at least one of the given content types. */
+  hasPublishedContent?: InputMaybe<Array<InputMaybe<PublishableContentTypeEnum>>>;
+  /**
+   * Pass an array of post types to filter results to users who have published posts in those post types.
+   * @deprecated Deprecated in favor of hasPublishedContent, which does not accept media items since they are never published.
+   */
   hasPublishedPosts?: InputMaybe<Array<InputMaybe<ContentTypeEnum>>>;
   /** Array of userIds to include. */
   include?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
@@ -16227,8 +16294,10 @@ export type Taxonomy = Node & {
   label?: Maybe<Scalars['String']['output']>;
   /** The display name of the taxonomy. */
   name?: Maybe<Scalars['String']['output']>;
-  /** Whether the taxonomy is publicly queryable */
+  /** Whether the taxonomy is intended for public use. This is a broad statement of intent rather than a behavior of its own: the more specific settings, such as publiclyQueryable, showUi and showInNavMenus, follow it unless they are given their own value. */
   public?: Maybe<Scalars['Boolean']['output']>;
+  /** Whether terms in this taxonomy can be queried from the front end of the site. */
+  publiclyQueryable?: Maybe<Scalars['Boolean']['output']>;
   /** Name of content type to display in REST API &quot;wp/v2&quot; namespace. */
   restBase?: Maybe<Scalars['String']['output']>;
   /** The REST Controller class assigned to handling this content type. */
@@ -17412,7 +17481,7 @@ export type UserToCommentConnectionPageInfo = CommentConnectionPageInfo & PageIn
 
 /** Arguments for filtering the UserToCommentConnection connection */
 export type UserToCommentConnectionWhereArgs = {
-  /** Comment author email address. */
+  /** Comment author email address. Only users who can moderate comments can filter by this; for other users it matches no comments. */
   authorEmail?: InputMaybe<Scalars['String']['input']>;
   /** Array of author IDs to include comments for. */
   authorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -17424,9 +17493,9 @@ export type UserToCommentConnectionWhereArgs = {
   commentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of IDs of users whose unapproved comments will be returned by the query regardless of status. */
   commentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Include comments of a given type. */
+  /** Include comments of a given type. Notes are only returned to users who can edit them. */
   commentType?: InputMaybe<Scalars['String']['input']>;
-  /** Include comments from a given array of comment types. */
+  /** Include comments from a given array of comment types. Notes are only returned to users who can edit them. */
   commentTypeIn?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   /** Exclude comments from a given array of comment types. */
   commentTypeNotIn?: InputMaybe<Scalars['String']['input']>;
@@ -17436,9 +17505,9 @@ export type UserToCommentConnectionWhereArgs = {
   contentAuthorIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of author IDs *not* to retrieve comments for. */
   contentAuthorNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Limit results to those affiliated with a given content object ID. */
+  /** Limit results to those affiliated with a given content object ID. For users who cannot moderate comments, content they cannot see matches no comments. */
   contentId?: InputMaybe<Scalars['ID']['input']>;
-  /** Array of content object IDs to include affiliated comments for. */
+  /** Array of content object IDs to include affiliated comments for. For users who cannot moderate comments, content they cannot see is ignored. */
   contentIdIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of content object IDs to exclude affiliated comments for. */
   contentIdNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
@@ -17446,7 +17515,7 @@ export type UserToCommentConnectionWhereArgs = {
   contentName?: InputMaybe<Scalars['String']['input']>;
   /** Content Object parent ID to retrieve affiliated comments for. */
   contentParent?: InputMaybe<Scalars['Int']['input']>;
-  /** Array of content object statuses to retrieve affiliated comments for. Pass 'any' to match any value. */
+  /** Array of content object statuses to retrieve affiliated comments for. Users who cannot moderate comments can only filter by published statuses: other statuses are ignored, and when none remain no comments are returned. */
   contentStatus?: InputMaybe<Array<InputMaybe<PostStatusEnum>>>;
   /** Content object type or array of types to retrieve affiliated comments for. Pass 'any' to match any value. */
   contentType?: InputMaybe<Array<InputMaybe<ContentTypeEnum>>>;
@@ -17456,7 +17525,7 @@ export type UserToCommentConnectionWhereArgs = {
   karma?: InputMaybe<Scalars['Int']['input']>;
   /** The cardinality of the order of the connection */
   order?: InputMaybe<OrderEnum>;
-  /** Field to order the comments by. */
+  /** Field to order the comments by. Ordering by the author email, the author IP address or the user agent requires permission to moderate comments; for other users, comments are ordered by date instead. */
   orderby?: InputMaybe<CommentsConnectionOrderbyEnum>;
   /** Parent ID of comment to retrieve children of. */
   parent?: InputMaybe<Scalars['Int']['input']>;
@@ -17464,14 +17533,14 @@ export type UserToCommentConnectionWhereArgs = {
   parentIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
   /** Array of parent IDs of comments *not* to retrieve children for. */
   parentNotIn?: InputMaybe<Array<InputMaybe<Scalars['ID']['input']>>>;
-  /** Search term(s) to retrieve matching comments for. */
+  /** Search term(s) to retrieve matching comments for. For users who cannot moderate comments, only the comment content and the author name and URL are searched. */
   search?: InputMaybe<Scalars['String']['input']>;
   /**
-   * Comment status to limit results by.
+   * Comment status to limit results by. Users who cannot moderate comments can only filter by approved comments.
    * @deprecated Deprecated in favor of statusIn which accepts a list of one or more CommentStatusEnum values instead of a string
    */
   status?: InputMaybe<Scalars['String']['input']>;
-  /** One or more Comment Statuses to limit results by */
+  /** One or more Comment Statuses to limit results by. Users who cannot moderate comments can only filter by APPROVE: other statuses are ignored, and when none remain no comments are returned. */
   statusIn?: InputMaybe<Array<InputMaybe<CommentStatusEnum>>>;
   /** Include comments for a specific user ID. */
   userId?: InputMaybe<Scalars['ID']['input']>;
