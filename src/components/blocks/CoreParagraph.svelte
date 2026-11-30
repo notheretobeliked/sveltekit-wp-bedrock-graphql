@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { EditorBlock } from '$lib/types/wp-types'
 	import type { CoreParagraphAttributes } from '$lib/graphql/generated'
-	import { classNames } from '$lib/utilities/utilities'
+	import { classNames, textAlignClass } from '$lib/utilities/utilities'
 	import { extractBlockClasses } from '$lib/utilities/block-attributes'
 	import { blockReveal } from '$lib/actions/block-reveal'
 
@@ -16,25 +16,12 @@
 
 	let content = $derived(attrs?.content ?? '')
 	let className = $derived(attrs?.className ?? '')
-	// cssClassName is the rendered class string from wp-graphql-content-blocks;
-	// it carries `has-text-align-*` even when align/className are null.
-	let cssClassName = $derived(attrs?.cssClassName ?? '')
-
-	// Map WordPress has-text-align-* classes to Tailwind
-	let textAlignClass = $derived(
-		cssClassName.includes('has-text-align-center') || className.includes('has-text-align-center')
-			? 'text-center'
-			: cssClassName.includes('has-text-align-right') || className.includes('has-text-align-right')
-				? 'text-right'
-				: cssClassName.includes('has-text-align-left') || className.includes('has-text-align-left')
-					? 'text-left'
-					: ''
-	)
+	let alignClass = $derived(textAlignClass(attrs?.textAlign, attrs?.cssClassName, className))
 
 	// Remove WordPress alignment classes since we're converting them
 	let filteredClassName = $derived(
 		className
-			.replace(/has-text-align-(center|right|left)/g, '')
+			.replace(/has-text-align-(center|right|left|justify)/g, '')
 			.trim()
 	)
 
@@ -50,7 +37,7 @@
 
 {#if content}
 	<p
-		class="{attrClasses} {textAlignClass} {filteredClassName} {bc.spacingClasses} {bc.bgClasses} {bc.textColorClasses} {bc.alignClasses}"
+		class="{attrClasses} {alignClass} {filteredClassName} {bc.spacingClasses} {bc.bgClasses} {bc.textColorClasses} {bc.alignClasses}"
 		style:border-radius={bc.borderRadius}
 		use:blockReveal={animation}
 	>

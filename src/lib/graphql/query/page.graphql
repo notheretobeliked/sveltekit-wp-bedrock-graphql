@@ -69,6 +69,7 @@ fragment CommonBlockFields on EditorBlock {
 	... on CorePostTitle {
 		renderedHtml
 		attributes {
+			textAlign
 			className
 			fontFamily
 			fontSize
@@ -111,6 +112,7 @@ fragment CommonBlockFields on EditorBlock {
 	}
 	... on CoreParagraph {
 		attributes {
+			textAlign
 			content
 			fontFamily
 			fontSize
@@ -167,6 +169,7 @@ fragment CommonBlockFields on EditorBlock {
 	}
 	... on CoreHeading {
 		attributes {
+			textAlign
 			content
 			className
 			cssClassName
@@ -218,6 +221,7 @@ fragment CommonBlockFields on EditorBlock {
 	}
 	... on CoreButton {
 		attributes {
+			textAlign
 			backgroundColor
 			textColor
 			borderColor

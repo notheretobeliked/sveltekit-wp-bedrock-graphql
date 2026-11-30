@@ -2,6 +2,7 @@
 	import type { EditorBlock } from '$lib/types/wp-types'
 	import type { CoreButtonAttributes } from '$lib/graphql/generated'
 	import Button from '$components/atoms/Button.svelte'
+	import { textAlignClass } from '$lib/utilities/utilities'
 
 	interface Props {
 		block: EditorBlock
@@ -31,5 +32,5 @@
 	{borderRadius}
 	fontSize={attrs?.fontSize ?? undefined}
 	fontFamily={attrs?.fontFamily ?? undefined}
-	className={attrs?.className ?? ''}
+	className={[textAlignClass(attrs?.textAlign, attrs?.className), attrs?.className].filter(Boolean).join(' ')}
 />

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { EditorBlock } from '$lib/types/wp-types'
 	import type { CorePostTitleAttributes } from '$lib/graphql/generated'
-	import { classNames } from '$lib/utilities/utilities'
+	import { classNames, textAlignClass } from '$lib/utilities/utilities'
 
 	interface Props {
 		block: EditorBlock
@@ -17,11 +17,10 @@
 	let className = $derived(attrs?.className ?? '')
 	let title = $derived(block.postTitle ?? (block.attributes as Record<string, unknown>)?.content as string ?? '')
 
-	// WP 7.1 removed the `textAlign` attribute from core/post-title, following
-	// core/heading in 7.0. Unlike heading, this block exposes no `cssClassName`
-	// to recover the has-text-align-* class from, so alignment is not applied here.
 	let classes = $derived(
-		[classNames(fontSize, textColor, null, fontFamily), className].filter(Boolean).join(' ')
+		[classNames(fontSize, textColor, null, fontFamily), textAlignClass(attrs?.textAlign, className), className]
+			.filter(Boolean)
+			.join(' ')
 	)
 </script>
 

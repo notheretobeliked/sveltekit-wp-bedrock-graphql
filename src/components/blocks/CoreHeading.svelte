@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { EditorBlock } from '$lib/types/wp-types'
 	import type { CoreHeadingAttributes } from '$lib/graphql/generated'
-	import { classNames } from '$lib/utilities/utilities'
+	import { classNames, textAlignClass } from '$lib/utilities/utilities'
 	import { extractBlockClasses } from '$lib/utilities/block-attributes'
 	import { blockReveal } from '$lib/actions/block-reveal'
 
@@ -17,29 +17,13 @@
 	let content = $derived(attrs?.content ?? '')
 	let level = $derived(attrs?.level ?? 2)
 	let customClassName = $derived(attrs?.className ?? '')
-	// cssClassName is the rendered class string from wp-graphql-content-blocks;
-	// it carries `has-text-align-*` even when textAlign isn't serialised.
-	let cssClassName = $derived(attrs?.cssClassName ?? '')
-
-	// Map WordPress has-text-align-* classes to Tailwind
-	let textAlignClass = $derived(
-		cssClassName.includes('has-text-align-center') || customClassName.includes('has-text-align-center')
-			? 'text-center'
-			: cssClassName.includes('has-text-align-right') || customClassName.includes('has-text-align-right')
-				? 'text-right'
-				: cssClassName.includes('has-text-align-left') || customClassName.includes('has-text-align-left')
-					? 'text-left'
-					: ''
-	)
+	let alignClass = $derived(textAlignClass(attrs?.textAlign, attrs?.cssClassName, customClassName))
 
 	// Remove WordPress alignment classes since we're converting them
 	let filteredClassName = $derived(
-		customClassName.replace(/has-text-align-(center|right|left)/g, '').trim()
+		customClassName.replace(/has-text-align-(center|right|left|justify)/g, '').trim()
 	)
 
-	// WP 7.0 removed the `textAlign` attribute from core/heading — alignment now
-	// lives in style.typography and reaches us via the has-text-align-* class on
-	// cssClassName, which textAlignClass above handles.
 	let attrClasses = $derived(
 		classNames(
 			attrs?.fontSize,
@@ -50,7 +34,7 @@
 	)
 
 	let allClasses = $derived(
-		`${attrClasses} ${textAlignClass} ${filteredClassName} ${bc.spacingClasses} ${bc.bgClasses} ${bc.textColorClasses} ${bc.alignClasses}`
+		`${attrClasses} ${alignClass} ${filteredClassName} ${bc.spacingClasses} ${bc.bgClasses} ${bc.textColorClasses} ${bc.alignClasses}`
 	)
 </script>
 

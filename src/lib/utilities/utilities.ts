@@ -86,3 +86,27 @@ export const classNames = (
 
 	return classes.join(' ')
 }
+
+const textAlignClasses: Record<string, string> = {
+	left: 'text-left',
+	center: 'text-center',
+	right: 'text-right',
+	justify: 'text-justify'
+}
+
+/**
+ * Tailwind class for a block's text alignment. Reads the `textAlign` attribute
+ * (style.typography.textAlign, exposed again by wp-graphql-content-blocks 4.8.9)
+ * and falls back to a has-text-align-* class in the block's rendered or custom
+ * class names, for content saved before the attribute came back.
+ */
+export const textAlignClass = (
+	textAlign: string | null | undefined,
+	...classNames: (string | null | undefined)[]
+): string => {
+	if (textAlign && textAlignClasses[textAlign]) {
+		return textAlignClasses[textAlign]
+	}
+	const match = classNames.join(' ').match(/has-text-align-(left|center|right|justify)/)
+	return match ? textAlignClasses[match[1]] : ''
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { classNames, findImageSizeData, getSrcSet } from './utilities'
+import { classNames, findImageSizeData, getSrcSet, textAlignClass } from './utilities'
 import type { ImageSize } from '$lib/types/wp-types'
 
 describe('classNames', () => {
@@ -80,5 +80,26 @@ describe('getSrcSet', () => {
 
 	it('returns empty string for empty array', () => {
 		expect(getSrcSet([])).toBe('')
+	})
+})
+
+describe('textAlignClass', () => {
+	it('maps the textAlign attribute', () => {
+		expect(textAlignClass('center')).toBe('text-center')
+		expect(textAlignClass('justify')).toBe('text-justify')
+	})
+
+	it('falls back to a has-text-align-* class', () => {
+		expect(textAlignClass(null, 'wp-block-heading has-text-align-right')).toBe('text-right')
+		expect(textAlignClass(undefined, null, 'has-text-align-left custom')).toBe('text-left')
+	})
+
+	it('prefers the attribute over a class', () => {
+		expect(textAlignClass('center', 'has-text-align-right')).toBe('text-center')
+	})
+
+	it('is empty when nothing is set', () => {
+		expect(textAlignClass(null, '', null)).toBe('')
+		expect(textAlignClass('unknown')).toBe('')
 	})
 })
