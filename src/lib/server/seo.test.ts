@@ -6,9 +6,9 @@ const { fallbackSeo, pageSeo } = await import('./seo')
 
 describe('pageSeo', () => {
 	it('moves an absolute backend URL onto the site host', () => {
-		expect(pageSeo({ title: 'A', opengraphUrl: 'http://backend.test/about/' }, '/about').opengraphUrl).toBe(
-			'https://example.com/about/'
-		)
+		expect(
+			pageSeo({ title: 'A', opengraphUrl: 'http://backend.test/about/' }, '/about').opengraphUrl
+		).toBe('https://example.com/about/')
 	})
 
 	it('accepts a URL already made relative', () => {
