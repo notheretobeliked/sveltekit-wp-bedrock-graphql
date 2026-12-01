@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { EditorBlock } from '#lib/types/wp-types.ts'
 	import type { CoreButtonsAttributes } from '#lib/graphql/generated.ts'
-	import CoreButton from '#components/blocks/CoreButton.svelte'
+	import { blockComponent } from '#components/BlockRenderer.svelte'
 
 	interface Props {
 		block: EditorBlock
@@ -36,8 +36,12 @@
 
 <div class="px-2 md:px-0">
 	<div class={`m-auto flex ${justifyContentClass(justifyContent)}`}>
+		<!-- Looked up in the registry so a site's own CoreButton.svelte is used. -->
 		{#each children as buttonBlock}
-			<CoreButton block={buttonBlock} />
+			{@const Button = blockComponent(buttonBlock.type ?? 'CoreButton')}
+			{#if Button}
+				<Button block={buttonBlock} />
+			{/if}
 		{/each}
 	</div>
 </div>

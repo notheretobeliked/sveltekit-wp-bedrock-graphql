@@ -172,6 +172,7 @@ fragment CommonBlockFields on EditorBlock {
 			backgroundColor
 			textColor
 			align
+			className
 			style
 			layout
 			sectionBehavior

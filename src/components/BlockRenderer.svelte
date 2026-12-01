@@ -117,6 +117,15 @@
 		// A replacement for a core block keeps that block's options unless it sets its own.
 		if (module.block) blockOptions[type] = module.block
 	}
+
+	/**
+	 * The component registered for a block type, with the site's replacements
+	 * applied. For blocks that render their children directly instead of through
+	 * BlockRenderer (CoreButtons), so a site's `CoreButton.svelte` is still used.
+	 */
+	export function blockComponent(type: string): BlockComponent | undefined {
+		return blockComponents[type]
+	}
 </script>
 
 <script lang="ts">
