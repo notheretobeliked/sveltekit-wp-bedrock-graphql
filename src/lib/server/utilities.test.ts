@@ -28,6 +28,29 @@ describe('normalizeUrl', () => {
 	})
 })
 
+describe('URLs that only look like backend URLs', () => {
+	it('does not turn a look-alike host into a javascript: link', () => {
+		const url = 'https://cms.example.comjavascript:alert(document.domain)'
+		expect(normalizeUrl(url)).toBe(url)
+	})
+
+	it('does not produce a protocol-relative link to another site', () => {
+		expect(normalizeUrl('https://cms.example.com//evil.com/x')).toBe('/evil.com/x')
+	})
+
+	it('leaves a different host that shares the prefix alone', () => {
+		const url = 'https://cms.example.com.evil.com/a.png'
+		expect(normalizeUrl(url)).toBe(url)
+		expect(normalizeAssetUrl(url)).toBe(url)
+	})
+
+	it('keeps query and hash, and ignores relative or non-http input', () => {
+		expect(normalizeUrl('https://cms.example.com/a?b=1#c')).toBe('/a?b=1#c')
+		expect(normalizeUrl('/already/relative')).toBe('/already/relative')
+		expect(normalizeUrl('mailto:hi@example.com')).toBe('mailto:hi@example.com')
+	})
+})
+
 describe('normalizeAssetUrl', () => {
 	it('rewrites asset URLs to the CDN', () => {
 		expect(normalizeAssetUrl('https://cms.example.com/wp-content/uploads/photo.jpg'))

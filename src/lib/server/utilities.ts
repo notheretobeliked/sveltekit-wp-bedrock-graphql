@@ -47,31 +47,44 @@ export function flatListToHierarchical(
 }
 
 /**
+ * The path of a URL on the WordPress backend (with query and hash), or null if
+ * the URL isn't on the backend.
+ *
+ * Compares parsed hosts, not string prefixes: a prefix check would treat
+ * `https://cms.example.comjavascript:alert(1)` or `https://cms.example.com.evil.com/`
+ * as backend URLs and turn them into something WordPress never approved.
+ */
+function backendPath(url: string): string | null {
+	if (!WORDPRESS_URL) return null
+
+	let target: URL
+	let backend: URL
+	try {
+		target = new URL(url)
+		backend = new URL(WORDPRESS_URL)
+	} catch {
+		return null // relative, malformed, or not a URL at all
+	}
+
+	if (!/^https?:$/.test(target.protocol) || target.host !== backend.host) return null
+
+	// Drop the backend's own base path, if it has one, at a segment boundary.
+	let path = target.pathname
+	const base = backend.pathname.replace(/\/$/, '')
+	if (base && (path === base || path.startsWith(`${base}/`))) {
+		path = path.slice(base.length)
+	}
+
+	// Always exactly one leading slash: `//host/x` would be a link to another site.
+	return `/${path.replace(/^\/+/, '')}${target.search}${target.hash}`
+}
+
+/**
  * Normalize a URL by removing the WordPress base URL prefix
  * Returns a relative path if the URL matches the WordPress URL
  */
 export function normalizeUrl(url: string): string {
-	const wordpressUrl = WORDPRESS_URL || ''
-	if (!wordpressUrl) return url
-
-	// Generate variations of the WordPress URL
-	const wordpressUrls = [
-		wordpressUrl,
-		wordpressUrl.replace('http://', 'https://'),
-		wordpressUrl.replace('https://', 'http://'),
-		wordpressUrl.replace(/\/$/, ''),
-		wordpressUrl + '/',
-	]
-
-	const uniqueUrls = [...new Set(wordpressUrls)]
-
-	for (const wpUrl of uniqueUrls) {
-		if (url.startsWith(wpUrl)) {
-			return url.replace(wpUrl, '')
-		}
-	}
-
-	return url
+	return backendPath(url) ?? url
 }
 
 /**
@@ -79,47 +92,10 @@ export function normalizeUrl(url: string): string {
  * Only applies if CDN_URL environment variable is set
  */
 export function normalizeAssetUrl(url: string): string {
-	const cdnUrl = CDN_URL
-	if (!cdnUrl) return url // No CDN configured, return original URL
+	if (!CDN_URL || !isAssetUrl(url)) return url
 
-	const assetExtensions = [
-		// Images
-		'gif', 'jpg', 'jpeg', 'png', 'webp', 'svg', 'bmp', 'tiff', 'tif', 'ico', 'avif', 'heic', 'heif',
-		// Videos
-		'mp4', 'm4v', 'mov', 'avi', 'mkv', 'wmv', 'flv', 'webm', '3gp', 'ogv',
-		// Audio
-		'mp3', 'wav', 'ogg', 'flac', 'm4a', 'wma', 'aif', 'aiff',
-		// Documents
-		'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf'
-	]
-
-	const hasAssetExtension = assetExtensions.some(ext =>
-		url.toLowerCase().endsWith(`.${ext}`)
-	)
-
-	if (!hasAssetExtension) return url
-
-	const wordpressUrl = WORDPRESS_URL || ''
-	if (!wordpressUrl) return url
-
-	// Generate variations of the WordPress URL
-	const wordpressUrls = [
-		wordpressUrl,
-		wordpressUrl.replace('http://', 'https://'),
-		wordpressUrl.replace('https://', 'http://'),
-		wordpressUrl.replace(/\/$/, ''),
-		wordpressUrl + '/',
-	]
-
-	const uniqueUrls = [...new Set(wordpressUrls)]
-
-	for (const wpUrl of uniqueUrls) {
-		if (url.startsWith(wpUrl)) {
-			return url.replace(wpUrl, cdnUrl)
-		}
-	}
-
-	return url
+	const path = backendPath(url)
+	return path === null ? url : `${CDN_URL.replace(/\/$/, '')}${path}`
 }
 
 const assetExtensionSet = new Set([
