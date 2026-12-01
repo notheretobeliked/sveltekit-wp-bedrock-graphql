@@ -32,7 +32,7 @@
 		<BlockRenderer block={childBlock} forceFull />
 	{/each}
 	{#if citation}
-		<cite class="block mt-2 text-sm font-sans not-italic">
+		<cite>
 			{@html citation}
 		</cite>
 	{/if}

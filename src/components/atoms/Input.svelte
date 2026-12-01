@@ -11,11 +11,11 @@
 
 <label class="flex flex-col gap-1">
 	{#if showLabel && labelText}
-		<span class="text-sm font-sans">{labelText}</span>
+		<span class="text-sm">{labelText}</span>
 	{/if}
 	<input
 		{type}
 		placeholder={placeholderText}
-		class="w-full px-3 py-2 border border-gray-300 text-sm font-sans focus:outline-none focus:border-blue-500 rounded-sm bg-white"
+		class="w-full px-3 py-2 border border-gray-300 text-sm focus:outline-none focus:border-blue-500 rounded-sm bg-white"
 	/>
 </label>

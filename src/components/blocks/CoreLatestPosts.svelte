@@ -63,7 +63,7 @@
 				<div>
 					<a href={post.uri}>{@html post.title}</a>
 					{#if showDate && post.date}
-						<span class="block font-sans text-sm opacity-50">{formatDate(post.date)}</span>
+						<span class="block text-sm opacity-50">{formatDate(post.date)}</span>
 					{/if}
 				</div>
 			</li>

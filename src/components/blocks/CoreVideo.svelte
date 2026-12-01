@@ -63,7 +63,7 @@
 	{/if}
 
 	{#if caption}
-		<figcaption class="font-sans mt-2 text-center text-sm">
+		<figcaption>
 			{@html caption}
 		</figcaption>
 	{/if}

@@ -152,7 +152,7 @@
 			/>
 		{/if}
 		{#if caption}
-			<figcaption class="font-sans text-sm mt-2 text-center">{@html caption}</figcaption>
+			<figcaption>{@html caption}</figcaption>
 		{/if}
 	</figure>
 {/if}
