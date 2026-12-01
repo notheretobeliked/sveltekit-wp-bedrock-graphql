@@ -143,9 +143,6 @@ type RootQuery {
     before: String
   ): RootQueryToContentTypeConnection
 
-  """Debug authentication status in GraphQL context"""
-  debugAuth: String
-
   """Fields of the &#039;DiscussionSettings&#039; settings group"""
   discussionSettings: DiscussionSettings
 
