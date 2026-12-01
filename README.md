@@ -136,6 +136,25 @@ The file name is the block's GraphQL type (`acf/my-block` is `AcfMyBlock`); it i
 registered automatically. The component receives the block as its `block` prop.
 See `src/site/blocks/README.md`.
 
+## Checking the editor against the site
+
+`pnpm compare:editor <path>` opens a page in the WordPress block editor and on
+the running frontend, measures every piece of text and every image in both, and
+lists what differs: font size, line height, weight, colour, widths and the gaps
+between blocks.
+
+```
+pnpm dev                          # in another terminal
+pnpm compare:editor /about
+pnpm compare:editor / --backend ../backend
+```
+
+**The site is the reference.** When the two differ, change the backend's editor
+styles (`resources/css/` in the theme) until the editor matches the site, never
+the other way around. It needs the local backend (it logs in through wp-cli);
+`--backend` or `BACKEND_DIR` points at its Bedrock root. It exits 1 when it
+finds differences.
+
 ## Deployment
 
 We recommend Vercel for instant prototyping, it's free -- you just need to set up the .env with correct values and deploy! NB your Wordpress installation must be public and reachable from the Internet for this to work.

@@ -18,7 +18,8 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:e2e": "playwright test",
-		"template:check": "bin/template-check"
+		"template:check": "bin/template-check",
+		"compare:editor": "node scripts/compare-editor.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^9.39.2",
