@@ -107,6 +107,11 @@ function collect(rootSelector) {
 		const style = getComputedStyle(el)
 		if (style.visibility === 'hidden' || Number(style.opacity) === 0) return
 		if (el.checkVisibility && !el.checkVisibility()) return
+		// Clipped away, e.g. inside a closed accordion panel.
+		for (let parent = el.parentElement; parent && parent !== root; parent = parent.parentElement) {
+			const clip = parent.getBoundingClientRect()
+			if (clip.height < 1 || clip.width < 1) return
+		}
 		items.push({
 			key,
 			top: round(rect.top - origin),
@@ -149,7 +154,12 @@ function collect(rootSelector) {
 
 const wp = wordpress()
 const browser = await chromium.launch()
-const context = await browser.newContext({ viewport: { width, height: 1000 } })
+// Reduced motion: the frontend's reveal animation otherwise leaves blocks below
+// the fold shifted and transparent while they are measured.
+const context = await browser.newContext({
+	viewport: { width, height: 1000 },
+	reducedMotion: 'reduce'
+})
 await context.addCookies(
 	Object.entries(wp.cookies).map(([name, value]) => ({ name, value, domain: wp.host, path: '/' }))
 )
