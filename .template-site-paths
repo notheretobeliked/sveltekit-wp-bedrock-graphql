@@ -1,0 +1,26 @@
+# Paths this site owns. The template never changes them after the first commit,
+# so they never conflict when a template update is merged. One glob per line.
+# Checked by bin/template-check.
+
+# The site layer: blocks, GraphQL fields, server hooks, design, chrome
+src/site/**
+
+# Assets and site routes (API endpoints, extra pages). Routes the template ships
+# stay template-owned: +layout.*, +error.svelte, [...all], preview, plas,
+# sitemap.xml and robots.txt.
+static/**
+src/routes/api/**
+
+# Configuration
+.env.example
+README.md
+e2e/**
+
+# Shared by nature: a site adds dependencies, the template updates versions.
+# Expect to resolve these by hand now and then.
+package.json
+pnpm-lock.yaml
+
+# Generated from the site's own backend
+src/lib/graphql/schema.graphql
+src/lib/graphql/generated.ts

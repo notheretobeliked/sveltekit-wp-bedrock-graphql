@@ -1,4 +1,5 @@
 import type { ImageSize } from '#lib/types/wp-types.ts'
+import { fontFamilyClasses, fontSizeClasses } from '#site/config.ts'
 
 export const findImageSizeData = (
 	property: keyof ImageSize,
@@ -28,43 +29,13 @@ export const classNames = (
 ) => {
 	const classes: string[] = []
 
-	// Only add font size class if explicitly set
-	if (fontSize) {
-		switch (fontSize) {
-			case 'xs':
-				classes.push('text-xs')
-				break
-			case 'sm':
-				classes.push('text-sm')
-				break
-			case 'base':
-				classes.push('text-base')
-				break
-			case 'lg':
-				classes.push('text-base md:text-lg')
-				break
-			case 'xl':
-				classes.push('text-lg md:text-xl')
-				break
-			case '2xl':
-				classes.push('text-lg md:text-xl lg:text-2xl')
-				break
-			case '3xl':
-				classes.push('text-xl md:text-2xl lg:text-3xl')
-				break
-			case '4xl':
-				classes.push('text-2xl md:text-4xl')
-				break
-		}
+	// Sizes and families are the site's (src/site/config.ts); unknown slugs add nothing.
+	if (fontSize && fontSizeClasses[fontSize]) {
+		classes.push(fontSizeClasses[fontSize])
 	}
 
-	// Only add font family class if explicitly set
-	if (fontFamily) {
-		switch (fontFamily) {
-			case 'sans':
-				classes.push('font-sans')
-				break
-		}
+	if (fontFamily && fontFamilyClasses[fontFamily]) {
+		classes.push(fontFamilyClasses[fontFamily])
 	}
 
 	// Only add alignment class if explicitly set (and not default 'left')

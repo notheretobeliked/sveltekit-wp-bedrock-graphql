@@ -1,5 +1,5 @@
 import { WORDPRESS_URL } from '$app/env/private'
-import PreviewById from '#lib/graphql/query/preview-by-id.graphql?raw'
+import { PreviewById } from '#lib/graphql/documents.ts'
 
 import {
 	checkResponse,
@@ -10,8 +10,7 @@ import {
 
 import { error, isHttpError, isRedirect, redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import type { EditorBlock } from '#lib/types/wp-types.ts'
-import { flatListToHierarchical, normalizeAssetUrlsInObject } from '#lib/server/utilities.ts'
+import { buildPage } from '#lib/server/page.ts'
 
 /** The only other origin this route may redirect to. */
 const BACKEND_ORIGIN = new URL(WORDPRESS_URL).origin
@@ -111,8 +110,7 @@ export const load: PageServerLoad = async function load({ url, setHeaders }) {
 			error(500, 'GraphQL query failed')
 		}
 
-		// Check if we have content - try both page and post
-		const node = pageData?.data?.page || pageData?.data?.post
+		const node = pageData?.data?.contentNode
 
 		if (!node) {
 			// An expired token looks the same as a missing post: the backend answers
@@ -134,17 +132,10 @@ export const load: PageServerLoad = async function load({ url, setHeaders }) {
 			error(404, 'Preview not available')
 		}
 
-		// Normalize asset URLs
-		normalizeAssetUrlsInObject(pageData)
-
-		let editorBlocks: EditorBlock[] = node?.editorBlocks
-			? flatListToHierarchical(node.editorBlocks, {}, pageData.data)
-			: []
+		const page = await buildPage(node, { uri: '/', preview: true, token: previewToken })
 
 		return {
-			data: pageData.data,
-			uri: '/',
-			editorBlocks,
+			...page,
 			isPreview: true,
 			// Previews are reachable by URL with a token; keep them out of search engines.
 			noindex: true,

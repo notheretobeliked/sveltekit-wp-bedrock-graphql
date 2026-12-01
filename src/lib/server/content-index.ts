@@ -1,4 +1,4 @@
-import SitemapQuery from '#lib/graphql/query/sitemap.graphql?raw'
+import { Sitemap as SitemapQuery } from '#lib/graphql/documents.ts'
 import { assertGraphQLSucceeded, checkResponse, graphqlQuery } from '#lib/utilities/graphql.ts'
 
 export interface IndexedContent {

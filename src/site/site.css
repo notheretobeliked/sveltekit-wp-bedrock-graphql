@@ -1,0 +1,8 @@
+/*
+ * SITE-OWNED. Styles specific to this site's frontend. The template never
+ * changes this file. Loaded last, so rules here override the template's.
+ */
+
+/* Classes built at runtime that Tailwind can't see in the source. Editors pick
+   background and text colors by name, so every color in theme.css needs both. */
+@source inline("{bg,text}-{black,white,white-pure,white-off,green,yellow,blue,red,sand}");

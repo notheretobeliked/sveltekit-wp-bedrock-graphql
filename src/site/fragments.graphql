@@ -1,0 +1,22 @@
+# SITE-OWNED. GraphQL fields for this site's own blocks and content types. Both
+# fragments are part of the page query and the preview query, so a block added
+# here works in previews too. The template never changes this file.
+#
+# After editing, run `pnpm codegen`.
+
+# One `... on AcfMyBlock { ... }` per custom block:
+#
+#   ... on AcfHero {
+#     attributes { align }
+#     hero { title image { node { sourceUrl } } }
+#   }
+fragment SiteBlockFields on EditorBlock {
+	__typename
+}
+
+# Extra fields on the page itself, or on a custom post type:
+#
+#   ... on Project { projectDetails { client year } }
+fragment SiteNodeFields on ContentNode {
+	__typename
+}

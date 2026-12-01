@@ -88,51 +88,53 @@ The repo for the stock Wordpress with required plugins is [here](https://github.
 
 ```
 src/
+  site/                     # Everything specific to one site (see src/site/README.md)
+    blocks/                 # The site's block components, registered automatically
+    fragments.graphql       # GraphQL fields for the site's blocks and content types
+    server.ts               # Block resolvers, extendPage, extendLayout
+    theme.css               # Design tokens, shared with the backend theme
+    Header.svelte, Footer.svelte, Head.svelte, PageBody.svelte
   routes/
-    +layout.svelte          # Root layout (Header, SEO meta)
-    +layout.server.ts       # Loads menu and page-level SEO data
-    [...all]/
-      +page.server.ts       # Queries WordPress by URI via GraphQL
-      +page.svelte          # Renders editor blocks
+    +layout.svelte          # Root layout (site chrome, SEO meta)
+    +layout.server.ts       # Loads the menu, once per build
+    [...all]/               # Every WordPress page and post
     preview/                # Preview mode for draft content
   components/
-    BlockRenderer.svelte    # Maps block types to Svelte components
-    Header.svelte           # Site header with navigation
-    PreviewBanner.svelte    # "Preview Mode" indicator
-    blocks/                 # Gutenberg block components
-      CoreParagraph.svelte
-      CoreHeading.svelte
-      CoreImage.svelte
-      CoreVideo.svelte
-      CoreEmbed.svelte
-      CoreButton.svelte
-      CoreButtons.svelte
-      CoreColumns.svelte
-      CoreColumn.svelte
-      CoreGroup.svelte
-      CoreList.svelte
-      CoreListItem.svelte
-      CoreSpacer.svelte
-      CoreFootnotes.svelte
+    BlockRenderer.svelte    # Maps block types to components (template + site)
+    blocks/                 # The template's core block components
     atoms/                  # Reusable UI primitives
     SEO/                    # OpenGraph and Twitter meta components
   lib/
     graphql/
-      query/                # .graphql query files
+      query/                # The page, preview, menu and sitemap queries
+      fragments/            # Fields shared by the page and preview queries
+      documents.ts          # Queries assembled with template and site fragments
       generated.ts          # Auto-generated types (via pnpm codegen)
+    server/
+      page.ts               # Builds a page from a content node (both routes use it)
     utilities/
       graphql.ts            # GraphQL fetch utility
-      utilities.ts          # Shared helpers
+  env.ts                    # Every environment variable the app reads
+  template.css              # Layout machinery shared by every site
 ```
+
+## Template and site
+
+This repo is a template. A site built from it keeps all of its own work in
+`src/site/` (plus `static/` and any extra routes), which the template never
+changes, so template updates merge without conflicts. `pnpm template:check`
+lists any template-owned file a site has changed; the site-owned paths are in
+`.template-site-paths`.
 
 ## Adding custom blocks
 
 1. Create an ACF block in WordPress (via ACF or `acf-composer`)
-2. Run `pnpm codegen` to update TypeScript types
-3. Create a new component in `src/components/blocks/` (e.g. `AcfMyBlock.svelte`)
-4. Register it in `BlockRenderer.svelte`'s block type map
+2. Add its fields to `src/site/fragments.graphql` and run `pnpm codegen`
+3. Create `src/site/blocks/AcfMyBlock.svelte`
 
-The `BlockRenderer` maps the GraphQL `__typename` (e.g. `AcfMyBlock`) to your Svelte component. Each block component receives `attributes` and `innerBlocks` as props.
+The file name is the block's GraphQL type (`acf/my-block` is `AcfMyBlock`); it is
+registered automatically. The component receives the block as its `block` prop.
+See `src/site/blocks/README.md`.
 
 ## Deployment
 

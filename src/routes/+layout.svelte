@@ -5,7 +5,9 @@
 	import type { ImageObject } from '#lib/types/wp-types.ts'
 	import Twitter from '#components/SEO/Twitter.svelte'
 	import OpenGraph from '#components/SEO/OpenGraph.svelte'
-	import Header from '#components/Header.svelte'
+	import Header from '#site/Header.svelte'
+	import Footer from '#site/Footer.svelte'
+	import Head from '#site/Head.svelte'
 	import { PUBLIC_PLAUSIBLE_DOMAIN } from '$app/env/public'
 
 	interface Props {
@@ -51,6 +53,8 @@
 	{/if}
 </svelte:head>
 
+<Head />
+
 <Header {menuItems} {siteTitle} />
 
 {#key page.url.pathname}
@@ -60,3 +64,5 @@
 {/key}
 
 <main id="main-content" class="md:px-0">{@render children?.()}</main>
+
+<Footer {data} />

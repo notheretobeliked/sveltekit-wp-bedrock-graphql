@@ -1,4 +1,5 @@
 import type { Handle } from '@sveltejs/kit/hooks'
+import { lang } from '#site/config.ts'
 
 /**
  * Security headers for responses the server generates: pages rendered on
@@ -15,7 +16,10 @@ const securityHeaders: Record<string, string> = {
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const response = await resolve(event)
+	const response = await resolve(event, {
+		// The page language is the site's (src/site/config.ts), not hard-coded in app.html.
+		transformPageChunk: ({ html }) => html.replace('%lang%', lang)
+	})
 
 	for (const [name, value] of Object.entries(securityHeaders)) {
 		// A route's own choice wins (the preview route sets a stricter referrer policy).

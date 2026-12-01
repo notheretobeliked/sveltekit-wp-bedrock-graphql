@@ -4,5 +4,11 @@
 		"sourceMap": true,
 		"strict": true
 	},
-	"include": ["./vite.config.ts", "./src/**/*.ts", "./src/**/*.js", "./src/**/*.svelte", "./src/**/*.d.ts"]
+	"include": [
+		"./vite.config.ts",
+		"./src/**/*.ts",
+		"./src/**/*.js",
+		"./src/**/*.svelte",
+		"./src/**/*.d.ts"
+	]
 }

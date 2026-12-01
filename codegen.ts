@@ -6,7 +6,7 @@ const config: CodegenConfig = {
 	// regenerated without a running WordPress. `pnpm codegen` refreshes the snapshot
 	// first; `pnpm schema` refreshes it on its own.
 	schema: './src/lib/graphql/schema.graphql',
-	documents: ['./src/**/*.graphql', '!./src/**/*preview*.graphql'],
+	documents: ['./src/**/*.graphql'],
 	generates: {
 		'./src/lib/graphql/generated.ts': {
 			plugins: ['typescript', 'typescript-operations', 'typescript-generic-sdk'],

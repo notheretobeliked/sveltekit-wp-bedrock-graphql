@@ -1,0 +1,76 @@
+# What the frontend needs from a piece of content: any post type with a title,
+# editor blocks and SEO data works without a query change. Used by both the page
+# query and the preview query.
+
+fragment ContentFields on ContentNode {
+	id
+	databaseId
+	date
+	modified
+	status
+	noindex
+	seo {
+		...SeoFragment
+	}
+	... on NodeWithTitle {
+		title
+	}
+	... on NodeWithFeaturedImage {
+		featuredImage {
+			node {
+				altText
+				mediaDetails {
+					sizes {
+						name
+						mimeType
+						height
+						width
+						sourceUrl
+					}
+				}
+			}
+		}
+	}
+	... on NodeWithEditorBlocks {
+		editorBlocks {
+			...CommonBlockFields
+		}
+	}
+	...SiteNodeFields
+}
+
+fragment SeoFragment on PostTypeSEO {
+	metaDesc
+	metaKeywords
+	opengraphSiteName
+	opengraphTitle
+	opengraphPublisher
+	opengraphUrl
+	title
+	twitterDescription
+	twitterTitle
+	twitterImage {
+		altText
+		caption
+		mediaDetails {
+			sizes {
+				name
+				sourceUrl
+				width
+				height
+			}
+		}
+	}
+	opengraphImage {
+		altText
+		caption
+		mediaDetails {
+			sizes {
+				name
+				sourceUrl
+				width
+				height
+			}
+		}
+	}
+}

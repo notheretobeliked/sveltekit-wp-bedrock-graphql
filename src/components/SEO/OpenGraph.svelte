@@ -45,8 +45,6 @@
 
 <svelte:head>
 	<title>{pageTitle}</title>
-	<meta name="msapplication-TileColor" content="#da532c" />
-	<meta name="theme-color" content="#ffffff" />
 	<meta name="description" content={metadescription} />
 	{#if siteTitle}
 		<meta property="og:site_name" content={siteTitle} />

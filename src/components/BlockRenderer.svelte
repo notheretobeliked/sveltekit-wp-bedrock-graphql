@@ -1,8 +1,8 @@
-<script lang="ts">
+<script module lang="ts">
 	import type { Component } from 'svelte'
+	import { dev } from '$app/env'
 	import type { EditorBlock } from '#lib/types/wp-types.ts'
 	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
-	import { blockReveal } from '#lib/actions/block-reveal.ts'
 
 	// Block component imports
 	import CoreButton from './blocks/CoreButton.svelte'
@@ -36,11 +36,25 @@
 	import CoreQueryPaginationNumbers from './blocks/CoreQueryPaginationNumbers.svelte'
 	import CoreQueryPaginationNext from './blocks/CoreQueryPaginationNext.svelte'
 
-	// Component map keyed by block type (matches GraphQL `type` field)
-	const blockComponents: Record<
-		string,
-		Component<{ block: EditorBlock; animation?: { delay?: string } }>
-	> = {
+	type BlockComponent = Component<{ block: EditorBlock; animation?: { delay?: string } }>
+
+	/**
+	 * How BlockRenderer treats a block type. A site block sets these by exporting
+	 * a `block` object from its module script (see src/site/blocks/README.md).
+	 */
+	interface BlockOptions {
+		/** Render bare, without the wrapper div. The component receives `animation` and applies its own spacing. */
+		prose?: boolean
+		/** A layout container: it skips its own reveal animation and its children animate in turn. */
+		container?: boolean
+		/** The component animates itself, so the wrapper must not. */
+		selfAnimating?: boolean
+		/** Extra classes for the wrapper div, e.g. default spacing. */
+		wrapperClass?: string
+	}
+
+	// The template's blocks, keyed by block type (the GraphQL `type` field).
+	const coreBlocks: Record<string, BlockComponent> = {
 		CoreAccordion,
 		CoreAccordionItem,
 		CoreButton,
@@ -73,20 +87,39 @@
 		CoreVideo
 	}
 
-	// Block types that are layout containers — they skip their own animation
-	// and instead their children animate in with stagger.
-	const containerTypes = new Set(['CoreColumns', 'CoreGroup'])
+	const coreOptions: Record<string, BlockOptions> = {
+		CoreColumns: { container: true },
+		CoreGroup: { container: true },
+		CoreParagraph: { prose: true },
+		CoreHeading: { prose: true },
+		CoreImage: { prose: true },
+		CoreList: { prose: true },
+		CoreListItem: { prose: true },
+		CoreQuote: { prose: true }
+	}
 
-	// Prose blocks render bare (no wrapper div) so they get natural spacing
-	const proseTypes = new Set([
-		'CoreParagraph',
-		'CoreHeading',
-		'CoreImage',
-		'CoreList',
-		'CoreListItem',
-		'CoreQuote'
-	])
+	/**
+	 * The site's blocks: every component in src/site/blocks, registered under its
+	 * file name. `AcfHero.svelte` renders blocks of type `AcfHero`; a file named
+	 * like a core block (`CoreButton.svelte`) replaces the template's.
+	 */
+	const siteModules = import.meta.glob<{ default: BlockComponent; block?: BlockOptions }>(
+		'/src/site/blocks/*.svelte',
+		{ eager: true }
+	)
 
+	const blockComponents: Record<string, BlockComponent> = { ...coreBlocks }
+	const blockOptions: Record<string, BlockOptions> = { ...coreOptions }
+
+	for (const [path, module] of Object.entries(siteModules)) {
+		const type = path.slice(path.lastIndexOf('/') + 1, -'.svelte'.length)
+		blockComponents[type] = module.default
+		// A replacement for a core block keeps that block's options unless it sets its own.
+		if (module.block) blockOptions[type] = module.block
+	}
+</script>
+
+<script lang="ts">
 	interface Props {
 		forceFull?: boolean
 		forceFullHeight?: boolean
@@ -99,7 +132,16 @@
 	// Derived values for reactivity
 	let blockType = $derived(block.type ?? '')
 	let component = $derived(blockComponents[blockType])
-	let isProse = $derived(proseTypes.has(blockType))
+	let options = $derived(blockOptions[blockType] ?? {})
+
+	// A block the frontend has no component for renders nothing. Say so while
+	// developing: it usually means a missing file in src/site/blocks.
+	$effect(() => {
+		if (dev && blockType && !component) {
+			console.warn(`No component for block type "${blockType}" (${block.name}).`)
+		}
+	})
+	let isProse = $derived(options.prose === true)
 	let align = $derived(
 		forceFull || block.name === 'core/column' ? 'full' : (block.attributes?.align ?? 'none')
 	)
@@ -141,8 +183,9 @@
 
 	// Scroll-triggered fade-in animation
 	let isTopLevel = $derived(!block.parentClientId)
-	let isContainer = $derived(containerTypes.has(blockType))
-	let shouldAnimate = $derived((isTopLevel && !isContainer) || staggerIndex !== undefined)
+	let shouldAnimate = $derived(
+		!options.selfAnimating && ((isTopLevel && !options.container) || staggerIndex !== undefined)
+	)
 	let staggerDelay = $derived(staggerIndex !== undefined ? `${staggerIndex * 0.15}s` : '0s')
 
 	// Animation prop passed to prose components
@@ -150,7 +193,7 @@
 
 	// For structural blocks, manage animation on the wrapper div
 	let visible = $state(true) // start visible for SSR
-	let el: HTMLDivElement
+	let el: HTMLDivElement | undefined = $state()
 
 	$effect(() => {
 		if (isProse || !shouldAnimate || !el) return
@@ -180,9 +223,8 @@
 	<Component {block} {animation} />
 {:else}
 	<div
-		class="{blockClass} {verticalAlignClasses} {alignClasses} {blockClasses.spacingClasses} {blockClasses.bgClasses} {blockClasses.textColorClasses} {blockClasses.className} {forceFullHeight
-			? 'h-full'
-			: ''}"
+		class="{blockClass} {verticalAlignClasses} {alignClasses} {blockClasses.spacingClasses} {blockClasses.bgClasses} {blockClasses.textColorClasses} {blockClasses.className} {options.wrapperClass ??
+			''} {forceFullHeight ? 'h-full' : ''}"
 		class:block-reveal={shouldAnimate}
 		class:block-visible={visible}
 		style:transition-delay={shouldAnimate && staggerIndex !== undefined ? staggerDelay : undefined}

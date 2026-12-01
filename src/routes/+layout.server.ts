@@ -1,7 +1,8 @@
-import PrimaryMenu from '#lib/graphql/query/menu.graphql?raw'
+import { PrimaryMenu } from '#lib/graphql/documents.ts'
 import type { PrimaryMenuQuery } from '#lib/graphql/generated.ts'
 import { checkResponse, graphqlQuery, reportGraphQLErrors } from '#lib/utilities/graphql.ts'
 import { fallbackSeo, type Seo } from '#lib/server/seo.ts'
+import { extendLayout } from '#site/server.ts'
 import type { LayoutServerLoad } from './$types'
 
 interface MenuItemWithCurrent {
@@ -75,11 +76,11 @@ function loadMenu(): Promise<NormalizedMenu> {
 	return menuRequest
 }
 
-export const load: LayoutServerLoad<LoadReturn> = async function load({ url }) {
+export const load: LayoutServerLoad = async function load({ url }) {
 	const uri = url.pathname || '/'
-	const menu = await loadMenu()
+	const [menu, siteData] = await Promise.all([loadMenu(), extendLayout({ uri })])
 
-	return {
+	const layout: LoadReturn = {
 		menu: {
 			...menu,
 			menuItems: {
@@ -92,5 +93,8 @@ export const load: LayoutServerLoad<LoadReturn> = async function load({ url }) {
 		seo: fallbackSeo(uri),
 		noindex: false,
 		uri
-	} satisfies LoadReturn
+	}
+
+	// The site's own layout data (src/site/server.ts) rides along.
+	return { ...layout, ...siteData }
 }

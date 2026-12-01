@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { buildSchema, parse, validate } from 'graphql'
+import { documents } from './documents.ts'
 
 /**
  * Validates every query document against a snapshot of the WordPress GraphQL
@@ -13,28 +14,20 @@ import { buildSchema, parse, validate } from 'graphql'
  * core/accordion-item — each of which silently returned null rather than
  * failing, so the only symptom was a block rendering wrong.
  *
- * Unlike `pnpm codegen`, this runs offline and covers the preview queries,
- * which codegen explicitly excludes.
+ * Documents are validated as they are sent: assembled with the shared fragments
+ * and the site's own (src/site/fragments.graphql). Runs offline.
  */
 
-const queryDir = resolve(__dirname, 'query')
 const schema = buildSchema(readFileSync(resolve(__dirname, 'schema.graphql'), 'utf8'))
 
-const queryFiles = readdirSync(queryDir).filter((file) => file.endsWith('.graphql'))
-
 describe('GraphQL query documents', () => {
-	it('finds query files to validate', () => {
-		expect(queryFiles.length).toBeGreaterThan(0)
-	})
-
-	it.each(queryFiles)('%s is valid against the schema', (file) => {
-		const source = readFileSync(resolve(queryDir, file), 'utf8')
+	it.each(Object.entries(documents))('%s is valid against the schema', (name, source) => {
 		const errors = validate(schema, parse(source))
 
 		expect(
 			errors.map((e) => {
 				const line = e.locations?.[0]?.line
-				return line ? `${file}:${line} ${e.message}` : `${file} ${e.message}`
+				return line ? `${name}:${line} ${e.message}` : `${name} ${e.message}`
 			})
 		).toEqual([])
 	})

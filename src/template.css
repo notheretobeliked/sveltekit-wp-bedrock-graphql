@@ -1,0 +1,92 @@
+/*
+ * The layout machinery every site shares: content widths, block spacing, the
+ * reveal animation, footnotes. Imported by app.css; sites don't edit it.
+ */
+
+/* Classes BlockRenderer and the block components build at runtime from block
+   attributes (spacing, gaps, column counts). Colors are safelisted per site in
+   src/site/site.css. */
+@source inline("{pt,pr,pb,pl,mt,mr,mb,ml,gap}-{1,2,3,4,5,6,7,8} mb-0 md:grid-cols-{1,2,3,4,5,6}");
+
+/* CoreCover: the BlockRenderer wrapper (.core-cover) should not apply its own
+   padding/height — CoreCover handles these internally on its inner div */
+.core-cover:has(> .core-cover) {
+	@apply h-full p-0;
+}
+
+/* Content width is owned here, on the page container, rather than per block.
+   Every top-level block (wrapper divs and bare prose alike) is capped at the
+   content width and centered, unless it opts into a wider/full bucket via
+   alignwide/alignfull. This keeps wrapped and unwrapped blocks consistent.
+   The width is the site's --container-content token (src/site/theme.css), the
+   same value the block editor uses, so the editor and the live site agree. */
+.page-main > *:not(.alignfull):not(.alignwide) {
+	@apply max-w-content mx-auto;
+}
+
+/* Bare prose elements (paragraphs, headings, lists, quotes) render without a
+   wrapper, so as flex children the rule above's mx-auto would collapse them to
+   content width and centre them. Give them full width. Figures/images and
+   wrapper divs are intentionally excluded — they keep their own width. */
+.page-main > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote) {
+	@apply w-full;
+}
+
+/* Layout utilities — wide blocks carry `.alignwide`; this is their cap: the
+   site's --container-wide token, the editor's wide width. */
+.alignwide {
+	@apply max-w-wide mx-auto;
+}
+
+/* Structural block spacing — divs get mb-8, prose elements render bare */
+.page-main > div {
+	@apply mb-8;
+}
+.page-main > *:last-child {
+	@apply mb-0;
+}
+
+/* Mirror WP's is-layout-constrained behaviour for groups with the "Inner
+   blocks use content width" toggle (CoreGroup adds .section-group-constrained).
+   Children are capped to the site content width; alignfull/alignwide opt out.
+   !important because the wrapper also sets a max-width via utilities. */
+.section-group-constrained > *:not(.alignfull):not(.alignwide) {
+	@apply !w-full !max-w-content !mx-auto;
+}
+
+/* Block-reveal animation */
+.block-reveal {
+	opacity: 0;
+	transform: translateY(12px);
+	transition:
+		opacity 0.5s ease,
+		transform 0.5s ease;
+}
+.block-reveal.block-visible {
+	opacity: 1;
+	transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+	.block-reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}
+
+/* Footnotes */
+.footnotes {
+	@apply border-t border-black mt-9 py-3;
+}
+
+.footnotes ol {
+	@apply list-none pl-0;
+}
+
+.footnotes li {
+	@apply text-sm;
+}
+
+.footnotes li::before {
+	content: counter(list-item) '— ';
+}

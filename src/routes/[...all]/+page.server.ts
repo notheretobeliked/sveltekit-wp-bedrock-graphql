@@ -15,7 +15,7 @@ import type { EntryGenerator } from './$types'
 export const entries: EntryGenerator = async () =>
 	(await fetchPublishedContent()).map((item) => ({ all: uriToParam(item.uri) }))
 
-import PageContent from '#lib/graphql/query/page.graphql?raw'
+import { PageContent } from '#lib/graphql/documents.ts'
 import {
 	assertGraphQLSucceeded,
 	checkResponse,
@@ -25,12 +25,10 @@ import {
 } from '#lib/utilities/graphql.ts'
 import { error, isHttpError } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import type { EditorBlock } from '#lib/types/wp-types.ts'
-import { flatListToHierarchical, normalizeAssetUrlsInObject } from '#lib/server/utilities.ts'
 import { isNotAPage } from '#lib/server/not-a-page.ts'
-import { pageSeo } from '#lib/server/seo.ts'
+import { buildPage } from '#lib/server/page.ts'
 
-export const load: PageServerLoad = async function load({ params, url, fetch }) {
+export const load: PageServerLoad = async function load({ params }) {
 	const uri = `/${params.all || ''}`.replace(/\/+/g, '/') // Normalize multiple slashes
 
 	// Files, dot-paths and backend probes: answer without asking WordPress.
@@ -58,44 +56,7 @@ export const load: PageServerLoad = async function load({ params, url, fetch }) 
 			error(404, 'Not found')
 		}
 
-		// Normalize asset URLs in page data if CDN is configured
-		normalizeAssetUrlsInObject(pageData)
-
-		const node = pageData.data.nodeByUri
-
-		let editorBlocks: EditorBlock[] = node.editorBlocks
-			? flatListToHierarchical(node.editorBlocks, {}, pageData.data)
-			: []
-
-		// Attach post-level context to blocks (for CorePostDate, CorePostFeaturedImage on single pages)
-		const rawFeaturedImage = node.featuredImage as Record<string, unknown> | undefined
-		const postContext = {
-			postTitle: node.title as string | undefined,
-			postDate: node.date as string | undefined,
-			postUri: uri,
-			postFeaturedImage: (rawFeaturedImage?.node ?? rawFeaturedImage) as
-				| Record<string, unknown>
-				| undefined
-		}
-
-		function attachPostContext(blocks: EditorBlock[]): void {
-			for (const block of blocks) {
-				Object.assign(block, postContext)
-				if (block.children) attachPostContext(block.children)
-			}
-		}
-
-		if (postContext.postDate || postContext.postFeaturedImage) {
-			attachPostContext(editorBlocks)
-		}
-
-		return {
-			data: pageData.data,
-			uri: uri,
-			editorBlocks: editorBlocks,
-			seo: pageSeo(node.seo, uri),
-			noindex: node.noindex === true
-		}
+		return await buildPage(pageData.data.nodeByUri, { uri, preview: false })
 	} catch (err: unknown) {
 		// 404s and deliberate HTTP errors pass through as they are.
 		if (isHttpError(err)) {
