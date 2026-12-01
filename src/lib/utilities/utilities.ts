@@ -1,21 +1,4 @@
-import type { ImageSize } from '#lib/types/wp-types.ts'
 import { fontFamilyClasses, fontSizeClasses } from '#site/config.ts'
-
-export const findImageSizeData = (
-	property: keyof ImageSize,
-	sizes: ImageSize[],
-	name: string
-): string => {
-	const size = sizes.find((size) => size.name === name)
-	if (size && property in size) {
-		return String(size[property])
-	}
-	return ''
-}
-
-export const getSrcSet = (sizes: ImageSize[]): string => {
-	return sizes.map(({ sourceUrl, width }) => `${sourceUrl} ${width}w`).join(', ')
-}
 
 /**
  * Generates Tailwind classes only for explicitly set block attributes.

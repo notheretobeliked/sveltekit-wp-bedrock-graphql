@@ -92,3 +92,18 @@
 .footnotes li::before {
 	content: counter(list-item) '— ';
 }
+
+/* The visitor's energy setting (components/EnergySelector.svelte). The script
+   in app.html puts it on <html> before the page paints, so these apply at once
+   even on a prebuilt page. */
+html[data-images='none'] img[data-image] {
+	visibility: hidden;
+}
+html[data-images-mono] img[data-image] {
+	filter: grayscale(1);
+}
+
+/* What Image.svelte shows in place of an image when images are off. */
+.image-placeholder {
+	@apply flex w-full items-center justify-center border border-current p-2 text-center text-sm opacity-60;
+}

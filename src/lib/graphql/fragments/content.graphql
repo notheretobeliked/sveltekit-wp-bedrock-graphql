@@ -18,16 +18,7 @@ fragment ContentFields on ContentNode {
 	... on NodeWithFeaturedImage {
 		featuredImage {
 			node {
-				altText
-				mediaDetails {
-					sizes {
-						name
-						mimeType
-						height
-						width
-						sourceUrl
-					}
-				}
+				...ImageFields
 			}
 		}
 	}
@@ -71,6 +62,27 @@ fragment SeoFragment on PostTypeSEO {
 				width
 				height
 			}
+		}
+	}
+}
+
+# Everything the frontend needs to draw an image: pass the result to toImage()
+# (lib/images/image.ts) and render it with components/atoms/Image.svelte. Use it
+# for every image a site queries, e.g. an ACF image field:
+#
+#   heroImage { node { ...ImageFields } }
+fragment ImageFields on MediaItem {
+	altText
+	sourceUrl
+	mediaDetails {
+		width
+		height
+		sizes {
+			name
+			mimeType
+			height
+			width
+			sourceUrl
 		}
 	}
 }

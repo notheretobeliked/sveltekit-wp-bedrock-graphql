@@ -2,6 +2,7 @@ import type {
 	CommonBlockFieldsFragment,
 	ResolvedPostFieldsFragment
 } from '#lib/graphql/generated.ts'
+import type { ImageData } from '#lib/images/image.ts'
 
 /**
  * Block types come from the page query itself. `CommonBlockFieldsFragment` is
@@ -31,18 +32,9 @@ export interface BlockExtras {
 	postTitle?: string
 	postDate?: string
 	postUri?: string
-	postFeaturedImage?: PostImage
-}
-
-/** A post's featured image: its alt text and every size WordPress generated. */
-export interface PostImage {
-	altText?: string | null
-	sizes: Array<{
-		name?: string | null
-		sourceUrl?: string | null
-		width?: string | null
-		height?: string | null
-	}>
+	postFeaturedImage?: ImageData
+	/** Set on the page's main image block: the first image near the top (lib/server/page.ts). */
+	priorityImage?: boolean
 }
 
 /**
@@ -92,17 +84,6 @@ export interface MenuItem {
 	order?: number | null
 	uri?: string | null
 	current?: boolean
-}
-
-/**
- * Image size data used by utilities (getSrcSet, findImageSizeData)
- * and the Image atom component.
- */
-export type ImageSize = {
-	name: string
-	sourceUrl: string
-	width: number
-	height: number
 }
 
 /**

@@ -2,6 +2,8 @@
 	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import { blockStyle, extractBlockClasses, radiusToCss } from '#lib/utilities/block-attributes.ts'
 	import { blockReveal } from '#lib/actions/block-reveal.ts'
+	import { toImage, type ImageLayout } from '#lib/images/image.ts'
+	import Image from '#components/atoms/Image.svelte'
 
 	interface Props {
 		block: BlockOf<'CoreImage'>
@@ -36,16 +38,20 @@
 		customHeight || (customWidth ? 'auto' : matchedSize?.height) || undefined
 	)
 
-	// Only use srcset if the full-size src is represented in the sizes array.
-	// Otherwise the browser picks a small thumbnail instead of the full original.
-	let hasSrcInSizes = $derived(sizes.some((s) => s?.sourceUrl === src))
-	let srcSet = $derived(
-		hasSrcInSizes
-			? sizes
-					.filter((s) => s.sourceUrl && s.width)
-					.map((s) => `${s.sourceUrl} ${s.width}w`)
-					.join(', ')
-			: ''
+	// Every size WordPress made is offered, whichever one the editor picked. A
+	// URL without a "-300x200" suffix is the original upload, described by the
+	// media item's own dimensions.
+	let image = $derived(
+		toImage(
+			{
+				sourceUrl: /-\d+x\d+\.\w+$/.test(src) ? undefined : src,
+				mediaDetails: block.mediaDetails
+			},
+			{ alt, url: src }
+		)
+	)
+	let layout = $derived<ImageLayout>(
+		align === 'full' ? 'full' : align === 'wide' ? 'wide' : 'content'
 	)
 
 	let borderRadius = $derived(radiusToCss(blockStyle(attrs?.style)?.border?.radius) ?? '')
@@ -99,37 +105,29 @@
 	)
 </script>
 
-{#if src}
+{#snippet picture()}
+	<Image
+		{image}
+		{layout}
+		priority={block.priorityImage}
+		width={intrinsicWidth || undefined}
+		height={intrinsicHeight || undefined}
+		class={imgClass}
+		style={imgStyle || undefined}
+	/>
+{/snippet}
+
+{#if image}
 	<figure
 		class="{alignClass} {bc.spacingClasses} {bc.bgClasses} {bc.textColorClasses} relative @container"
 		use:blockReveal={animation}
 	>
 		{#if href}
 			<a {href} target={linkTarget || undefined} class="border-0 no-underline">
-				<img
-					{src}
-					{alt}
-					srcset={srcSet || undefined}
-					sizes={srcSet ? '100vw' : undefined}
-					width={intrinsicWidth || undefined}
-					height={intrinsicHeight || undefined}
-					class={imgClass}
-					style={imgStyle || undefined}
-					loading="lazy"
-				/>
+				{@render picture()}
 			</a>
 		{:else}
-			<img
-				{src}
-				{alt}
-				srcset={srcSet || undefined}
-				sizes={srcSet ? '100vw' : undefined}
-				width={intrinsicWidth || undefined}
-				height={intrinsicHeight || undefined}
-				class={imgClass}
-				style={imgStyle || undefined}
-				loading="lazy"
-			/>
+			{@render picture()}
 		{/if}
 		{#if caption}
 			<figcaption>{@html caption}</figcaption>

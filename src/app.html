@@ -3,6 +3,15 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!-- The visitor's energy setting (lib/images/energy.svelte.ts), applied before the page paints. -->
+		<script>
+			try {
+				var root = document.documentElement
+				var mode = localStorage.getItem('image-mode')
+				if (mode === 'none' || mode === 'low' || mode === 'high') root.dataset.images = mode
+				if (localStorage.getItem('image-mono') === '1') root.setAttribute('data-images-mono', '')
+			} catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

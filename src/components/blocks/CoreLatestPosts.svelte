@@ -1,5 +1,7 @@
 <script lang="ts">
-	import type { BlockOf, ResolvedPost } from '#lib/types/wp-types.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
+	import { toImage } from '#lib/images/image.ts'
+	import Image from '#components/atoms/Image.svelte'
 
 	interface Props {
 		block: BlockOf<'CoreLatestPosts'>
@@ -16,13 +18,6 @@
 		const date = new Date(dateStr)
 		return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 	}
-
-	function getThumbnail(
-		image: NonNullable<ResolvedPost['featuredImage']>
-	): string | null | undefined {
-		const medium = image.sizes?.find((size) => size?.name === 'MEDIUM')
-		return medium?.sourceUrl ?? image.sourceUrl
-	}
 </script>
 
 {#if posts.length > 0}
@@ -31,11 +26,11 @@
 			<li class="flex items-start gap-4">
 				{#if showImage && post.featuredImage}
 					<a href={post.uri} class="shrink-0 border-none" tabindex="-1" aria-hidden="true">
-						<img
-							src={getThumbnail(post.featuredImage)}
-							alt=""
+						<!-- Decorative: the post's title is the link beside it. -->
+						<Image
+							image={toImage(post.featuredImage, { alt: '' })}
+							sizes="4rem"
 							class="h-16 w-16 object-cover"
-							loading="lazy"
 						/>
 					</a>
 				{/if}

@@ -28,3 +28,12 @@ export const fontSizeClasses: Record<string, string> = {
 export const fontFamilyClasses: Record<string, string> = {
 	sans: 'font-sans'
 }
+
+/**
+ * Images. Every image starts small and sharpens once the page has loaded and
+ * the visitor's energy setting is known. `strict: false` lets the one image a
+ * block marks as the page's main image ship sharp in the page itself, which is
+ * what search engines and most sites want. `strict: true` holds every image to
+ * the visitor's setting. Leaving this out means `strict: false`.
+ */
+export const images = { strict: false }

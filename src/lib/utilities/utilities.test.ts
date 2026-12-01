@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { classNames, findImageSizeData, getSrcSet, textAlignClass } from './utilities'
-import type { ImageSize } from '#lib/types/wp-types.ts'
+import { classNames, textAlignClass } from './utilities'
 
 describe('classNames', () => {
 	it('returns empty string when all args are null/undefined', () => {
@@ -45,41 +44,6 @@ describe('classNames', () => {
 	it('combines multiple attributes', () => {
 		const result = classNames('lg', 'white', 'center', 'sans')
 		expect(result).toBe('text-base md:text-lg font-sans text-center text-white')
-	})
-})
-
-describe('findImageSizeData', () => {
-	const sizes: ImageSize[] = [
-		{ name: 'thumbnail', sourceUrl: '/thumb.jpg', width: 150, height: 150 },
-		{ name: 'medium', sourceUrl: '/medium.jpg', width: 300, height: 200 },
-		{ name: 'large', sourceUrl: '/large.jpg', width: 1024, height: 768 }
-	]
-
-	it('returns the requested property for a matching size', () => {
-		expect(findImageSizeData('sourceUrl', sizes, 'medium')).toBe('/medium.jpg')
-		expect(findImageSizeData('width', sizes, 'large')).toBe('1024')
-	})
-
-	it('returns empty string when size not found', () => {
-		expect(findImageSizeData('sourceUrl', sizes, 'full')).toBe('')
-	})
-
-	it('returns empty string for empty sizes array', () => {
-		expect(findImageSizeData('sourceUrl', [], 'medium')).toBe('')
-	})
-})
-
-describe('getSrcSet', () => {
-	it('builds a srcset string from image sizes', () => {
-		const sizes: ImageSize[] = [
-			{ name: 'small', sourceUrl: '/small.jpg', width: 300, height: 200 },
-			{ name: 'large', sourceUrl: '/large.jpg', width: 1024, height: 768 }
-		]
-		expect(getSrcSet(sizes)).toBe('/small.jpg 300w, /large.jpg 1024w')
-	})
-
-	it('returns empty string for empty array', () => {
-		expect(getSrcSet([])).toBe('')
 	})
 })
 

@@ -118,6 +118,39 @@ src/
   template.css              # Layout machinery shared by every site
 ```
 
+## Images and the energy selector
+
+Every image is drawn by `src/components/atoms/Image.svelte`; a lint rule rejects
+a raw `<img>` anywhere else. It takes an image from `toImage()`
+(`src/lib/images/image.ts`), which accepts whatever WordPress returns for an
+image, and it decides which files to offer:
+
+```svelte
+<script lang="ts">
+	import Image from '#components/atoms/Image.svelte'
+	import { toImage } from '#lib/images/image.ts'
+</script>
+
+<Image image={toImage(block.hero?.image?.node)} layout="full" priority />
+```
+
+Query images with the `ImageFields` fragment so every size comes back:
+`image { node { ...ImageFields } }`.
+
+- `layout` says where the image sits (`content`, `wide`, `full`), which sets how
+  large a file the browser picks. Pass `sizes` instead for anything else.
+- `priority` marks the main image of a page. Core image blocks get it
+  automatically when they are the first image near the top.
+
+Visitors choose how much image they are sent with
+`src/components/EnergySelector.svelte` (in the footer by default): none, low
+resolution or high, and optionally black and white. The choice is kept in their
+browser. Every image is served small first and sharpens once the page has
+loaded and the choice is known, so a prebuilt page never sends more than was
+asked for. The exception is the `priority` image, which ships sharp in the page
+itself; set `images.strict` to `true` in `src/site/config.ts` to remove that
+exception. What each mode serves is decided in one function, `imageSources()`.
+
 ## Template and site
 
 This repo is a template. A site built from it keeps all of its own work in

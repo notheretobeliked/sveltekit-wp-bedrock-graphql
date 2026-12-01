@@ -1,5 +1,6 @@
 import type { ContentFieldsFragment } from '#lib/graphql/generated.ts'
-import type { EditorBlock, PostImage } from '#lib/types/wp-types.ts'
+import type { EditorBlock } from '#lib/types/wp-types.ts'
+import { toImage } from '#lib/images/image.ts'
 import { flatListToHierarchical, normalizeAssetUrlsInObject } from '#lib/server/utilities.ts'
 import { pageSeo } from '#lib/server/seo.ts'
 import { blockResolvers, extendPage } from '#site/server.ts'
@@ -65,12 +66,7 @@ export async function buildPage(node: ContentNode, context: PageContext) {
 		: []
 
 	// Post-level context for CorePostTitle, CorePostDate, CorePostFeaturedImage and friends.
-	const postFeaturedImage: PostImage | undefined = image
-		? {
-				altText: image.altText,
-				sizes: (image.mediaDetails?.sizes ?? []).filter((size) => size != null)
-			}
-		: undefined
+	const postFeaturedImage = toImage(image) ?? undefined
 	const postContext = {
 		postTitle: title,
 		postDate: node.date ?? undefined,
@@ -80,6 +76,15 @@ export async function buildPage(node: ContentNode, context: PageContext) {
 	if (postContext.postTitle || postContext.postDate || postContext.postFeaturedImage) {
 		walk(editorBlocks, (block) => Object.assign(block, postContext))
 	}
+
+	// The page's main image: the first image block within the first few top-level
+	// blocks. Image.svelte loads it first and, unless the site is strict, sharp.
+	const imageBlocks = new Set(['core/image', 'core/post-featured-image'])
+	let mainImage: EditorBlock | undefined
+	walk(editorBlocks.slice(0, 3), (block) => {
+		if (!mainImage && block.name && imageBlocks.has(block.name)) mainImage = block
+	})
+	if (mainImage) mainImage.priorityImage = true
 
 	const pending: Promise<void>[] = []
 	walk(editorBlocks, (block) => {

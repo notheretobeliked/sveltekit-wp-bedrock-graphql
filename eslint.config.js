@@ -31,11 +31,29 @@ export default [
 			'svelte/a11y-click-events-have-key-events': 'off',
 			'svelte/a11y-missing-attribute': 'off',
 			'svelte/a11y-missing-content': 'off',
-			'svelte/a11y-label-has-associated-control': 'off'
+			'svelte/a11y-label-has-associated-control': 'off',
+			// Every image goes through components/atoms/Image.svelte, so the right
+			// size is served and the visitor's energy setting is respected.
+			'svelte/no-restricted-html-elements': [
+				'error',
+				{ elements: ['img'], message: 'Use #components/atoms/Image.svelte.' }
+			]
 			// Add any other a11y rules you want to disable
 		}
 	},
 	{
-		ignores: ['build/', '.svelte-kit/', 'dist/', '.vercel/', '.wrangler/', 'src/lib/graphql/generated.ts']
+		// The one component that may draw an image.
+		files: ['src/components/atoms/Image.svelte'],
+		rules: { 'svelte/no-restricted-html-elements': 'off' }
+	},
+	{
+		ignores: [
+			'build/',
+			'.svelte-kit/',
+			'dist/',
+			'.vercel/',
+			'.wrangler/',
+			'src/lib/graphql/generated.ts'
+		]
 	}
 ]

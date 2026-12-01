@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { BlockOf, EditorBlock, PostImage, ResolvedPost } from '#lib/types/wp-types.ts'
+	import type { BlockOf, EditorBlock, ResolvedPost } from '#lib/types/wp-types.ts'
+	import { toImage } from '#lib/images/image.ts'
 	import { blockLayout } from '#lib/utilities/block-attributes.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 
@@ -30,24 +31,13 @@
 	})
 
 	/** Recursively attach current post context onto a block and all its descendants */
-	/** The post's featured image in the shape CorePostFeaturedImage reads. */
-	function postImage(post: ResolvedPost): PostImage | undefined {
-		const image = post.featuredImage
-		if (!image) return undefined
-		const sizes = (image.sizes ?? []).filter((size) => size != null)
-		return {
-			altText: image.altText,
-			sizes: sizes.length ? sizes : [{ sourceUrl: image.sourceUrl }]
-		}
-	}
-
 	function withPostContext(childBlock: EditorBlock, post: ResolvedPost): EditorBlock {
 		return {
 			...childBlock,
 			postTitle: post.title ?? undefined,
 			postDate: post.date ?? undefined,
 			postUri: post.uri ?? undefined,
-			postFeaturedImage: postImage(post),
+			postFeaturedImage: toImage(post.featuredImage) ?? undefined,
 			children: childBlock.children?.map((child) => withPostContext(child, post))
 		}
 	}
