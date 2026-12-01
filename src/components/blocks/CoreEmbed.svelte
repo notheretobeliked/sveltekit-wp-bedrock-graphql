@@ -1,14 +1,13 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreEmbedAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import { onMount } from 'svelte'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreEmbed'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CoreEmbedAttributes | undefined)
+	let attrs = $derived(block.attributes)
 	let flourishContainer: HTMLDivElement | undefined = $state()
 
 	const getEmbedUrl = (url: string) => {

@@ -1,19 +1,18 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreQuoteAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import { classNames } from '#lib/utilities/utilities.ts'
 	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
 	import { blockReveal } from '#lib/actions/block-reveal.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreQuote'>
 		animation?: { delay?: string }
 	}
 
 	let { block, animation }: Props = $props()
-	let attrs = $derived(block.attributes as CoreQuoteAttributes | undefined)
-	let bc = $derived(extractBlockClasses(block.attributes as Record<string, unknown>))
+	let attrs = $derived(block.attributes)
+	let bc = $derived(extractBlockClasses(block.attributes))
 
 	let children = $derived(block.children || [])
 	let citation = $derived(attrs?.citation ?? '')

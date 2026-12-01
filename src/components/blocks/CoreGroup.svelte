@@ -1,17 +1,17 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreGroupAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
+	import { blockLayout, blockStyle } from '#lib/utilities/block-attributes.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 	import RevealText from '#components/effects/RevealText.svelte'
 	import Parallax from '#components/effects/Parallax.svelte'
 	import { setContext } from 'svelte'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreGroup'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CoreGroupAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
 	let children = $derived(block.children || [])
 
@@ -22,37 +22,19 @@
 	}
 
 	let gapClass = $derived.by(() => {
-		const raw = attrs?.style
-		if (!raw) return 'gap-0'
-		try {
-			const style = typeof raw === 'string' ? JSON.parse(raw) : raw
-			const bg = style?.spacing?.blockGap
-			// Newer Gutenberg saves blockGap as { top, left }; we use top
-			// (row gap) for vertical stacking, falling back to left, then to
-			// the legacy string form.
-			const value =
-				bg && typeof bg === 'object'
-					? ((bg as Record<string, unknown>).top ?? (bg as Record<string, unknown>).left)
-					: bg
-			if (value === undefined || value === null || value === '') return 'gap-0'
-			if (value === '0' || value === 0) return 'gap-0'
-			const tw = presetToSpacing(String(value))
-			return tw ? `gap-${tw}` : 'gap-0'
-		} catch {
-			return 'gap-0'
-		}
+		const blockGap = blockStyle(attrs?.style)?.spacing?.blockGap
+		// Newer Gutenberg saves blockGap as { top, left }; we use top
+		// (row gap) for vertical stacking, falling back to left, then to
+		// the legacy string form.
+		const value =
+			blockGap && typeof blockGap === 'object' ? (blockGap.top ?? blockGap.left) : blockGap
+		if (value === undefined || value === null || value === '') return 'gap-0'
+		if (value === '0' || value === 0) return 'gap-0'
+		const tw = presetToSpacing(String(value))
+		return tw ? `gap-${tw}` : 'gap-0'
 	})
 
-	let layoutType = $derived.by(() => {
-		const raw = attrs?.layout
-		if (!raw) return null
-		try {
-			const layout = typeof raw === 'string' ? JSON.parse(raw) : raw
-			return layout?.type ?? null
-		} catch {
-			return null
-		}
-	})
+	let layoutType = $derived(blockLayout(attrs?.layout)?.type ?? null)
 
 	let childForceFull = $derived(layoutType === 'default')
 	// "Inner blocks use content width" toggle in the editor. When checked,
@@ -61,37 +43,19 @@
 	let isConstrained = $derived(layoutType === 'constrained')
 
 	// Section behaviour / reveal / parallax extensions
-	let sectionBehavior = $derived(
-		((attrs as Record<string, unknown>)?.sectionBehavior as string) ?? 'normal'
-	)
-	let sectionMinHeight = $derived(
-		((attrs as Record<string, unknown>)?.sectionMinHeight as string) ?? 'auto'
-	)
+	let sectionBehavior = $derived(attrs?.sectionBehavior ?? 'normal')
+	let sectionMinHeight = $derived(attrs?.sectionMinHeight ?? 'auto')
 	let sectionContentAlign = $derived(
-		((attrs as Record<string, unknown>)?.sectionContentAlign as
-			| 'top'
-			| 'center'
-			| 'bottom'
-			| 'stretch') ?? 'center'
+		(attrs?.sectionContentAlign as 'top' | 'center' | 'bottom' | 'stretch') ?? 'center'
 	)
 	let sectionReveal = $derived(
-		((attrs as Record<string, unknown>)?.sectionReveal as
-			| 'none'
-			| 'scroll-locked'
-			| 'once-on-enter') ?? 'none'
+		(attrs?.sectionReveal as 'none' | 'scroll-locked' | 'once-on-enter') ?? 'none'
 	)
 	let sectionRevealDirection = $derived(
-		((attrs as Record<string, unknown>)?.sectionRevealDirection as
-			| 'up'
-			| 'from-left'
-			| 'fade-only') ?? 'up'
+		(attrs?.sectionRevealDirection as 'up' | 'from-left' | 'fade-only') ?? 'up'
 	)
-	let sectionRevealStagger = $derived(
-		Number((attrs as Record<string, unknown>)?.sectionRevealStagger ?? 60)
-	)
-	let sectionParallax = $derived(
-		((attrs as Record<string, unknown>)?.sectionParallax as boolean) === true
-	)
+	let sectionRevealStagger = $derived(Number(attrs?.sectionRevealStagger ?? 60))
+	let sectionParallax = $derived((attrs?.sectionParallax as boolean) === true)
 
 	let hasMinHeight = $derived(sectionMinHeight === 'screen' || sectionMinHeight === 'half')
 
@@ -101,9 +65,7 @@
 	// give the first child the full row and stack the rest in auto rows;
 	// fall back to sectionContentAlign in that case so authors can rely on
 	// `center` for vertically centred stacks.
-	let onlyChildIsColumns = $derived(
-		children.length === 1 && (children[0] as { name?: string })?.name === 'core/columns'
-	)
+	let onlyChildIsColumns = $derived(children.length === 1 && children[0]?.name === 'core/columns')
 	let useFillLayout = $derived(
 		hasMinHeight && (sectionContentAlign === 'stretch' || onlyChildIsColumns)
 	)

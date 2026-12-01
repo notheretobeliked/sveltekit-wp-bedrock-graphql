@@ -8,15 +8,24 @@ its file name. The template never changes this folder.
 - A file named like a template block, for example `CoreButton.svelte`, replaces
   the template's component for that block.
 
-A component receives the block as its `block` prop:
+A component receives the block as its `block` prop. Type it with `BlockOf`,
+which gives the block exactly the fields its fragment in `../fragments.graphql`
+selects, so `pnpm check` fails if the component reads a field the query doesn't
+fetch:
 
 ```svelte
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 
-	let { block }: { block: EditorBlock } = $props()
+	let { block }: { block: BlockOf<'AcfHero'> } = $props()
+	// block.hero.title is typed from the fragment; no cast needed
 </script>
 ```
+
+`BlockOf<'AcfHero'>` exists once the block is in the schema snapshot and has a
+fragment, so add the fields and run `pnpm codegen` first. JSON attributes
+(`style`, `layout`) are `unknown`: read them with `blockStyle()` and
+`blockLayout()` from `#lib/utilities/block-attributes.ts`.
 
 To change how the renderer treats the block, export `block` from a module script:
 

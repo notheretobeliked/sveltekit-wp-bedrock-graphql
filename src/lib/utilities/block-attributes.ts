@@ -3,6 +3,95 @@
  * Used by BlockRenderer (structural blocks) and prose components (unwrapped blocks).
  */
 
+type Sides = {
+	top?: string | null
+	right?: string | null
+	bottom?: string | null
+	left?: string | null
+}
+
+/** A corner radius: one value, or one per corner. */
+export type BorderRadius =
+	| string
+	| { topLeft?: string; topRight?: string; bottomRight?: string; bottomLeft?: string }
+
+/** The parts of a block's `style` attribute the frontend reads. */
+export interface BlockStyle {
+	spacing?: {
+		/** A preset or length; newer Gutenberg saves `{ top, left }`. */
+		blockGap?: string | number | { top?: string | null; left?: string | null } | null
+		padding?: Sides | null
+		margin?: Sides | null
+	} | null
+	border?: { radius?: BorderRadius | null } | null
+}
+
+/** The parts of a block's `layout` attribute the frontend reads. */
+export interface BlockLayout {
+	type?: string
+	justifyContent?: string
+	columnCount?: number
+}
+
+/**
+ * Reads a JSON block attribute (`style`, `layout`, `focalPoint`). WordPress
+ * sends these as an object or, from older content, as a JSON string. Returns
+ * null for anything else, and never throws.
+ */
+export function parseJsonAttribute<T>(raw: unknown): T | null {
+	if (!raw) return null
+	if (typeof raw === 'object') return raw as T
+	if (typeof raw !== 'string') return null
+	try {
+		const parsed: unknown = JSON.parse(raw)
+		return parsed && typeof parsed === 'object' ? (parsed as T) : null
+	} catch {
+		return null
+	}
+}
+
+export const blockStyle = (raw: unknown) => parseJsonAttribute<BlockStyle>(raw)
+export const blockLayout = (raw: unknown) => parseJsonAttribute<BlockLayout>(raw)
+
+/** A border radius as a CSS value. */
+export function radiusToCss(radius: BorderRadius | null | undefined): string | undefined {
+	if (!radius) return undefined
+	if (typeof radius === 'string') return radius
+	// CSS shorthand order: top-left, top-right, bottom-right, bottom-left.
+	const { topLeft, topRight, bottomRight, bottomLeft } = radius
+	return `${topLeft ?? '0'} ${topRight ?? '0'} ${bottomRight ?? '0'} ${bottomLeft ?? '0'}`
+}
+
+const paddingSides = [
+	['top', 'pt'],
+	['right', 'pr'],
+	['bottom', 'pb'],
+	['left', 'pl']
+] as const
+const marginSides = [
+	['top', 'mt'],
+	['right', 'mr'],
+	['bottom', 'mb'],
+	['left', 'ml']
+] as const
+
+/** Tailwind classes (`pt-4 pb-6`) for a style's padding or margin presets. */
+export function sideClasses(
+	values: Sides | null | undefined,
+	sides: typeof paddingSides | typeof marginSides
+): string[] {
+	const classes: string[] = []
+	if (!values) return classes
+	for (const [side, prefix] of sides) {
+		const value = values[side]
+		const tw = value ? presetToSpacing(value) : null
+		if (tw) classes.push(`${prefix}-${tw}`)
+	}
+	return classes
+}
+export const paddingClasses = (padding: Sides | null | undefined) =>
+	sideClasses(padding, paddingSides)
+
 export interface BlockClasses {
 	spacingClasses: string
 	bgClasses: string
@@ -23,7 +112,8 @@ export function presetToSpacing(value: string): string | null {
 	return null
 }
 
-export function extractBlockClasses(attributes: Record<string, unknown> | undefined): BlockClasses {
+export function extractBlockClasses(block: object | null | undefined): BlockClasses {
+	const attributes = block as Record<string, unknown> | null | undefined
 	const result: BlockClasses = {
 		spacingClasses: '',
 		bgClasses: '',
@@ -51,59 +141,14 @@ export function extractBlockClasses(attributes: Record<string, unknown> | undefi
 	else if (align === 'wide') result.alignClasses = 'alignwide'
 
 	// style (spacing + border radius)
-	const raw = attributes.style
-	if (raw) {
-		try {
-			const style = typeof raw === 'string' ? JSON.parse(raw) : raw
-
-			// Spacing
-			const spacing = style?.spacing
-			if (spacing) {
-				const classes: string[] = []
-				const sides = [
-					['top', 'pt'],
-					['right', 'pr'],
-					['bottom', 'pb'],
-					['left', 'pl']
-				] as const
-
-				const padding = spacing.padding
-				if (padding) {
-					for (const [side, prefix] of sides) {
-						const val = padding[side]
-						if (val) {
-							const tw = presetToSpacing(val)
-							if (tw) classes.push(`${prefix}-${tw}`)
-						}
-					}
-				}
-
-				const margin = spacing.margin
-				if (margin) {
-					const marginSides = [
-						['top', 'mt'],
-						['right', 'mr'],
-						['bottom', 'mb'],
-						['left', 'ml']
-					] as const
-					for (const [side, prefix] of marginSides) {
-						const val = margin[side]
-						if (val) {
-							const tw = presetToSpacing(val)
-							if (tw) classes.push(`${prefix}-${tw}`)
-						}
-					}
-				}
-
-				result.spacingClasses = classes.join(' ')
-			}
-
-			// Border radius
-			result.borderRadius = style?.border?.radius ?? undefined
-		} catch {
-			// ignore
-		}
+	const style = blockStyle(attributes.style)
+	if (style?.spacing) {
+		result.spacingClasses = [
+			...sideClasses(style.spacing.padding, paddingSides),
+			...sideClasses(style.spacing.margin, marginSides)
+		].join(' ')
 	}
+	result.borderRadius = radiusToCss(style?.border?.radius)
 
 	return result
 }

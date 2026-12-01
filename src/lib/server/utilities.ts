@@ -1,5 +1,5 @@
 import { WORDPRESS_URL, CDN_URL } from '$app/env/private'
-import type { EditorBlock } from '#lib/types/wp-types.ts'
+import type { BlockOf, EditorBlock } from '#lib/types/wp-types.ts'
 
 export interface HierarchicalOptions {
 	idKey?: string
@@ -203,7 +203,7 @@ export function normalizeEditorBlock(block: EditorBlock, pageData?: PageData): E
 	// Remove empty core/image blocks that have no meaningful content
 	if (block.name === 'core/image') {
 		const hasUrl = attrs?.url && String(attrs.url).trim() !== ''
-		const hasMediaDetails = block.mediaDetails?.sizes?.length > 0
+		const hasMediaDetails = ((block as BlockOf<'CoreImage'>).mediaDetails?.sizes?.length ?? 0) > 0
 		const hasAltText = attrs?.alt && String(attrs.alt).trim() !== ''
 
 		if (!hasUrl && !hasMediaDetails && !hasAltText) {

@@ -1,13 +1,12 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreQueryPaginationNumbersAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreQueryPaginationNumbers'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CoreQueryPaginationNumbersAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
 	let paginationData = $derived(block.paginationData)
 

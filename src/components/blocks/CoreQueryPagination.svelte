@@ -1,26 +1,20 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreQueryPaginationAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
+	import { blockLayout } from '#lib/utilities/block-attributes.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreQueryPagination'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CoreQueryPaginationAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
 	let children = $derived(block.children ?? [])
 	let paginationData = $derived(block.paginationData)
-	let layout = $derived.by(() => {
-		const layoutAttr = attrs?.layout
-		if (!layoutAttr) return { type: 'flex', justifyContent: 'space-between' }
-		try {
-			return typeof layoutAttr === 'string' ? JSON.parse(layoutAttr) : layoutAttr
-		} catch {
-			return { type: 'flex', justifyContent: 'space-between' }
-		}
-	})
+	let layout = $derived(
+		blockLayout(attrs?.layout) ?? { type: 'flex', justifyContent: 'space-between' }
+	)
 
 	let justifyClass = $derived.by(() => {
 		switch (layout.justifyContent) {

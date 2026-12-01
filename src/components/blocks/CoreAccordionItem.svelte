@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import type { CoreAccordionHeadingAttributes } from '#lib/graphql/generated.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 	import { classNames } from '#lib/utilities/utilities.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreAccordionItem'>
 	}
 
 	let { block }: Props = $props()

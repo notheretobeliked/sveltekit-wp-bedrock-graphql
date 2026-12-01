@@ -3,6 +3,7 @@
 # through SiteBlockFields in src/site/fragments.graphql, not here.
 
 fragment BlockBasicFields on EditorBlock {
+	__typename
 	name
 	parentClientId
 	clientId
@@ -69,6 +70,7 @@ fragment CommonBlockFields on EditorBlock {
 			linkTarget
 			className
 			align
+			style
 		}
 	}
 	... on CoreParagraph {
@@ -228,6 +230,7 @@ fragment CommonBlockFields on EditorBlock {
 		attributes {
 			postsToShow
 			displayPostDate
+			displayFeaturedImage
 			className
 			align
 		}
@@ -243,6 +246,67 @@ fragment CommonBlockFields on EditorBlock {
 		resolvedPosts {
 			...ResolvedPostFields
 		}
+	}
+	... on CorePostTemplate {
+		attributes {
+			className
+			layout
+		}
+	}
+	... on CorePostDate {
+		attributes {
+			className
+			format
+		}
+	}
+	... on CorePostFeaturedImage {
+		attributes {
+			align
+			aspectRatio
+			className
+			isLink
+		}
+	}
+	... on CoreQueryPagination {
+		attributes {
+			align
+			className
+			layout
+		}
+	}
+	... on CoreQueryPaginationPrevious {
+		attributes {
+			label
+		}
+	}
+	... on CoreQueryPaginationNumbers {
+		attributes {
+			midSize
+		}
+	}
+	... on CoreQueryPaginationNext {
+		attributes {
+			label
+		}
+	}
+	... on CoreCover {
+		attributes {
+			align
+			backgroundType
+			className
+			focalPoint
+			gradient
+			hasParallax
+			isDark
+			minHeight
+			minHeightUnit
+			style
+			textColor
+			url
+		}
+	}
+	... on CoreHtml {
+		renderedHtml
 	}
 }
 

@@ -1,13 +1,12 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreVideoAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreVideo'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CoreVideoAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
 	// Extract video attributes with safe defaults using $derived
 	let src = $derived(attrs?.src || '')

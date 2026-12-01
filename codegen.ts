@@ -11,7 +11,13 @@ const config: CodegenConfig = {
 		'./src/lib/graphql/generated.ts': {
 			plugins: ['typescript', 'typescript-operations', 'typescript-generic-sdk'],
 			config: {
-				useTypeImports: true
+				useTypeImports: true,
+				// WordPress sends these as JSON (sometimes still a JSON string), so
+				// a component has to parse and check them rather than trust a shape.
+				scalars: {
+					BlockAttributesObject: 'unknown',
+					BlockAttributesArray: 'unknown'
+				}
 			}
 		}
 	}

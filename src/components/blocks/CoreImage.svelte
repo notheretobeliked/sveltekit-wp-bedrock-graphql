@@ -1,25 +1,18 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreImageAttributes } from '#lib/graphql/generated.ts'
-	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
+	import { blockStyle, extractBlockClasses, radiusToCss } from '#lib/utilities/block-attributes.ts'
 	import { blockReveal } from '#lib/actions/block-reveal.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreImage'>
 		animation?: { delay?: string }
 	}
 
 	let { block, animation }: Props = $props()
-	let attrs = $derived(block.attributes as CoreImageAttributes | undefined)
-	let bc = $derived(extractBlockClasses(block.attributes as Record<string, unknown>))
+	let attrs = $derived(block.attributes)
+	let bc = $derived(extractBlockClasses(block.attributes))
 
-	let sizes = $derived(
-		(block.mediaDetails?.sizes ?? []) as Array<{
-			sourceUrl?: string
-			width?: string
-			height?: string
-		}>
-	)
+	let sizes = $derived((block.mediaDetails?.sizes ?? []).filter((size) => size != null))
 	let src = $derived(attrs?.url ?? '')
 	let alt = $derived(attrs?.alt ?? '')
 	let caption = $derived(attrs?.caption)
@@ -49,26 +42,13 @@
 	let srcSet = $derived(
 		hasSrcInSizes
 			? sizes
-					.filter((s) => s?.sourceUrl && s?.width)
-					.map((s) => `${s!.sourceUrl} ${s!.width}w`)
+					.filter((s) => s.sourceUrl && s.width)
+					.map((s) => `${s.sourceUrl} ${s.width}w`)
 					.join(', ')
 			: ''
 	)
 
-	let borderRadius = $derived.by(() => {
-		const raw = attrs?.style
-		if (!raw) return ''
-		try {
-			const style = typeof raw === 'string' ? JSON.parse(raw) : raw
-			const radius = style?.border?.radius
-			if (!radius) return ''
-			if (typeof radius === 'string') return radius
-			const { topLeft, topRight, bottomRight, bottomLeft } = radius
-			return `${topLeft ?? '0'} ${topRight ?? '0'} ${bottomRight ?? '0'} ${bottomLeft ?? '0'}`
-		} catch {
-			return ''
-		}
-	})
+	let borderRadius = $derived(radiusToCss(blockStyle(attrs?.style)?.border?.radius) ?? '')
 
 	let imgStyle = $derived.by(() => {
 		const parts: string[] = []

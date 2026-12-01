@@ -1,13 +1,12 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CorePostFeaturedImageAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CorePostFeaturedImage'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CorePostFeaturedImageAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
 	let className = $derived(attrs?.className ?? '')
 	let aspectRatio = $derived(attrs?.aspectRatio ?? '')
@@ -15,12 +14,8 @@
 	let postUri = $derived(block.postUri)
 	let postFeaturedImage = $derived(block.postFeaturedImage)
 
-	let sizes = $derived(
-		((postFeaturedImage?.mediaDetails as Record<string, unknown>)?.sizes as Array<
-			Record<string, string>
-		>) ?? []
-	)
-	let altText = $derived((postFeaturedImage?.altText as string) ?? '')
+	let sizes = $derived(postFeaturedImage?.sizes ?? [])
+	let altText = $derived(postFeaturedImage?.altText ?? '')
 
 	let largestSize = $derived.by(() => {
 		if (!sizes || sizes.length === 0) return null
@@ -33,7 +28,10 @@
 
 	let srcset = $derived.by(() => {
 		if (!sizes || sizes.length === 0) return ''
-		return sizes.map((size) => `${size?.sourceUrl} ${size?.width}w`).join(', ')
+		return sizes
+			.filter((size) => size.sourceUrl && size.width)
+			.map((size) => `${size.sourceUrl} ${size.width}w`)
+			.join(', ')
 	})
 
 	let src = $derived(largestSize?.sourceUrl ?? '')

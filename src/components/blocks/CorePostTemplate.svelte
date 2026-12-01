@@ -1,27 +1,20 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CorePostTemplateAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf, EditorBlock, PostImage, ResolvedPost } from '#lib/types/wp-types.ts'
+	import { blockLayout } from '#lib/utilities/block-attributes.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
-		block: EditorBlock
+		/** CoreQuery hands its posts to the template to iterate over. */
+		block: BlockOf<'CorePostTemplate'> & { resolvedPosts?: ResolvedPost[] }
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CorePostTemplateAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
-	let resolvedPosts = $derived(block.resolvedPosts ?? [])
+	let resolvedPosts = $derived((block.resolvedPosts ?? []).filter((post) => post != null))
 	let children = $derived(block.children ?? [])
 
-	let layout = $derived.by(() => {
-		const layoutAttr = attrs?.layout
-		if (!layoutAttr) return { type: 'default', columnCount: 1 }
-		try {
-			return typeof layoutAttr === 'string' ? JSON.parse(layoutAttr) : layoutAttr
-		} catch {
-			return { type: 'default', columnCount: 1 }
-		}
-	})
+	let layout = $derived(blockLayout(attrs?.layout) ?? { type: 'default', columnCount: 1 })
 
 	let columnCount = $derived(layout.columnCount ?? 1)
 	let isGrid = $derived(layout.type === 'grid')
@@ -37,13 +30,24 @@
 	})
 
 	/** Recursively attach current post context onto a block and all its descendants */
-	function withPostContext(childBlock: EditorBlock, post: Record<string, unknown>): EditorBlock {
+	/** The post's featured image in the shape CorePostFeaturedImage reads. */
+	function postImage(post: ResolvedPost): PostImage | undefined {
+		const image = post.featuredImage
+		if (!image) return undefined
+		const sizes = (image.sizes ?? []).filter((size) => size != null)
+		return {
+			altText: image.altText,
+			sizes: sizes.length ? sizes : [{ sourceUrl: image.sourceUrl }]
+		}
+	}
+
+	function withPostContext(childBlock: EditorBlock, post: ResolvedPost): EditorBlock {
 		return {
 			...childBlock,
-			postTitle: post.title as string,
-			postDate: post.date as string,
-			postUri: post.uri as string,
-			postFeaturedImage: post.featuredImage as Record<string, unknown>,
+			postTitle: post.title ?? undefined,
+			postDate: post.date ?? undefined,
+			postUri: post.uri ?? undefined,
+			postFeaturedImage: postImage(post),
 			children: childBlock.children?.map((child) => withPostContext(child, post))
 		}
 	}
@@ -52,7 +56,7 @@
 <div class="{gridClasses} max-w-none">
 	{#each resolvedPosts as post}
 		<div class="post-item flex flex-col gap-1 md:gap-2">
-			<a href={post.uri as string} class="contents cursor-pointer">
+			<a href={post.uri} class="contents cursor-pointer">
 				{#each children as childBlock}
 					<BlockRenderer block={withPostContext(childBlock, post)} forceFull />
 				{/each}

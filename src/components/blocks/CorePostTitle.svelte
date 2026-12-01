@@ -1,23 +1,20 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CorePostTitleAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import { classNames, textAlignClass } from '#lib/utilities/utilities.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CorePostTitle'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CorePostTitleAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
 	let level = $derived(attrs?.level ?? 1)
 	let fontSize = $derived(attrs?.fontSize ?? '')
 	let textColor = $derived(attrs?.textColor ?? '')
 	let fontFamily = $derived(attrs?.fontFamily ?? '')
 	let className = $derived(attrs?.className ?? '')
-	let title = $derived(
-		block.postTitle ?? ((block.attributes as Record<string, unknown>)?.content as string) ?? ''
-	)
+	let title = $derived(block.postTitle ?? '')
 
 	let classes = $derived(
 		[

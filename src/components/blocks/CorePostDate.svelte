@@ -1,13 +1,12 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CorePostDateAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CorePostDate'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CorePostDateAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
 	let className = $derived(attrs?.className ?? '')
 	let format = $derived(attrs?.format ?? '')

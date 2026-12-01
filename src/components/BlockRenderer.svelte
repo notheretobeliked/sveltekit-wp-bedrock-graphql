@@ -36,7 +36,13 @@
 	import CoreQueryPaginationNumbers from './blocks/CoreQueryPaginationNumbers.svelte'
 	import CoreQueryPaginationNext from './blocks/CoreQueryPaginationNext.svelte'
 
-	type BlockComponent = Component<{ block: EditorBlock; animation?: { delay?: string } }>
+	/**
+	 * Blocks are dispatched on the runtime `type` string, so this is the one place
+	 * the block's type isn't known statically: each component declares its own
+	 * `BlockOf<'...'>` prop, and the registry holds them all.
+	 */
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	type BlockComponent = Component<{ block: any; animation?: { delay?: string } }>
 
 	/**
 	 * How BlockRenderer treats a block type. A site block sets these by exporting
@@ -157,7 +163,7 @@
 	let verticalAlignment = $derived(block.attributes?.verticalAlignment ?? null)
 
 	// Use shared utility for block classes
-	let blockClasses = $derived(extractBlockClasses(block.attributes as Record<string, unknown>))
+	let blockClasses = $derived(extractBlockClasses(block.attributes))
 
 	let blockClass = $derived(block.name?.toLowerCase().replace('/', '-') ?? '')
 

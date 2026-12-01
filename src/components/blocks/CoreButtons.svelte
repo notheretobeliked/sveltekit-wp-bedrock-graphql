@@ -1,19 +1,17 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreButtonsAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
+	import { blockLayout } from '#lib/utilities/block-attributes.ts'
 	import { blockComponent } from '#components/BlockRenderer.svelte'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreButtons'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CoreButtonsAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
 	let children = $derived(block.children || [])
-	let justifyContent = $derived(
-		(attrs?.layout as { justifyContent?: string } | null)?.justifyContent ?? 'left'
-	)
+	let justifyContent = $derived(blockLayout(attrs?.layout)?.justifyContent ?? 'left')
 
 	// Utility to generate CSS classes based on justifyContent value
 	function justifyContentClass(

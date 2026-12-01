@@ -1,26 +1,18 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreButtonAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
+	import { blockStyle, radiusToCss } from '#lib/utilities/block-attributes.ts'
 	import Button from '#components/atoms/Button.svelte'
 	import { textAlignClass } from '#lib/utilities/utilities.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreButton'>
 	}
 
 	let { block }: Props = $props()
 
-	let attrs = $derived(block.attributes as CoreButtonAttributes | undefined)
-	let style = $derived.by(() => {
-		const raw = attrs?.style
-		if (!raw) return null
-		try {
-			return typeof raw === 'string' ? JSON.parse(raw) : raw
-		} catch {
-			return null
-		}
-	})
-	let borderRadius = $derived(style?.border?.radius ?? undefined)
+	let attrs = $derived(block.attributes)
+	// A radius set on the block; undefined leaves the Button's own default.
+	let borderRadius = $derived(radiusToCss(blockStyle(attrs?.style)?.border?.radius))
 </script>
 
 <Button

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreFootnotes'>
 	}
 
 	let { block }: Props = $props()

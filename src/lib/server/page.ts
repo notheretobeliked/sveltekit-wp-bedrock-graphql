@@ -1,4 +1,5 @@
-import type { EditorBlock } from '#lib/types/wp-types.ts'
+import type { ContentFieldsFragment } from '#lib/graphql/generated.ts'
+import type { EditorBlock, PostImage } from '#lib/types/wp-types.ts'
 import { flatListToHierarchical, normalizeAssetUrlsInObject } from '#lib/server/utilities.ts'
 import { pageSeo } from '#lib/server/seo.ts'
 import { blockResolvers, extendPage } from '#site/server.ts'
@@ -13,9 +14,11 @@ export interface PageContext {
 	token?: string
 }
 
-/** A content node as returned by the ContentFields fragment. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- shaped by the query; sites add their own fields
-export type ContentNode = Record<string, any>
+/**
+ * A content node as the page query returns it: the ContentFields fragment,
+ * including whatever the site adds through SiteNodeFields.
+ */
+export type ContentNode = ContentFieldsFragment
 
 /**
  * Fetches extra data for one kind of block and attaches it to the block.
@@ -44,20 +47,37 @@ function walk(blocks: EditorBlock[], visit: (block: EditorBlock) => void): void 
 export async function buildPage(node: ContentNode, context: PageContext) {
 	normalizeAssetUrlsInObject(node)
 
-	const { editorBlocks: flatBlocks, ...content } = node
+	// Not every content type has a title, blocks or a featured image, so each is
+	// read only where the query returned it.
+	const title = 'title' in node ? (node.title ?? undefined) : undefined
+	const flatBlocks = 'editorBlocks' in node ? node.editorBlocks : undefined
+	const image = 'featuredImage' in node ? node.featuredImage?.node : undefined
+
+	const content: ContentNode = { ...node }
+	if ('editorBlocks' in content) delete content.editorBlocks
+
 	const editorBlocks: EditorBlock[] = flatBlocks
-		? flatListToHierarchical(flatBlocks, {}, { nodeByUri: node })
+		? flatListToHierarchical(
+				flatBlocks.filter((block) => block != null),
+				{},
+				{ nodeByUri: { title } }
+			)
 		: []
 
-	// Post-level context for CorePostDate, CorePostFeaturedImage and friends.
-	const featuredImage = node.featuredImage as Record<string, unknown> | undefined
+	// Post-level context for CorePostTitle, CorePostDate, CorePostFeaturedImage and friends.
+	const postFeaturedImage: PostImage | undefined = image
+		? {
+				altText: image.altText,
+				sizes: (image.mediaDetails?.sizes ?? []).filter((size) => size != null)
+			}
+		: undefined
 	const postContext = {
-		postTitle: node.title as string | undefined,
-		postDate: node.date as string | undefined,
+		postTitle: title,
+		postDate: node.date ?? undefined,
 		postUri: context.uri,
-		postFeaturedImage: (featuredImage?.node ?? featuredImage) as Record<string, unknown> | undefined
+		postFeaturedImage
 	}
-	if (postContext.postDate || postContext.postFeaturedImage) {
+	if (postContext.postTitle || postContext.postDate || postContext.postFeaturedImage) {
 		walk(editorBlocks, (block) => Object.assign(block, postContext))
 	}
 

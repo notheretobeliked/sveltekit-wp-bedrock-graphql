@@ -1,37 +1,14 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreLatestPostsAttributes } from '#lib/graphql/generated.ts'
-
-	interface ResolvedPostImageSize {
-		sourceUrl: string
-		width: string
-		height: string
-		name: string
-		mimeType?: string
-	}
-
-	interface ResolvedPostImage {
-		sourceUrl: string
-		altText: string
-		sizes: ResolvedPostImageSize[]
-	}
-
-	interface ResolvedPost {
-		title: string
-		date: string
-		uri: string
-		excerpt?: string
-		featuredImage?: ResolvedPostImage
-	}
+	import type { BlockOf, ResolvedPost } from '#lib/types/wp-types.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreLatestPosts'>
 	}
 
 	let { block }: Props = $props()
-	let attrs = $derived(block.attributes as CoreLatestPostsAttributes | undefined)
+	let attrs = $derived(block.attributes)
 
-	let posts = $derived((block.resolvedPosts ?? []) as ResolvedPost[])
+	let posts = $derived((block.resolvedPosts ?? []).filter((post) => post != null))
 	let showDate = $derived(attrs?.displayPostDate ?? false)
 	let showImage = $derived(attrs?.displayFeaturedImage ?? false)
 
@@ -40,8 +17,10 @@
 		return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 	}
 
-	function getThumbnail(image: ResolvedPostImage): string {
-		const medium = image.sizes?.find((s) => s.name === 'MEDIUM')
+	function getThumbnail(
+		image: NonNullable<ResolvedPost['featuredImage']>
+	): string | null | undefined {
+		const medium = image.sizes?.find((size) => size?.name === 'MEDIUM')
 		return medium?.sourceUrl ?? image.sourceUrl
 	}
 </script>

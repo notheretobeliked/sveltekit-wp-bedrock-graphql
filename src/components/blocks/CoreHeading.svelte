@@ -1,18 +1,17 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
-	import type { CoreHeadingAttributes } from '#lib/graphql/generated.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import { classNames, textAlignClass } from '#lib/utilities/utilities.ts'
 	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
 	import { blockReveal } from '#lib/actions/block-reveal.ts'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreHeading'>
 		animation?: { delay?: string }
 	}
 
 	let { block, animation }: Props = $props()
-	let attrs = $derived(block.attributes as CoreHeadingAttributes | undefined)
-	let bc = $derived(extractBlockClasses(block.attributes as Record<string, unknown>))
+	let attrs = $derived(block.attributes)
+	let bc = $derived(extractBlockClasses(block.attributes))
 
 	let content = $derived(attrs?.content ?? '')
 	let level = $derived(attrs?.level ?? 2)

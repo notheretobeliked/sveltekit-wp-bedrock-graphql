@@ -1,49 +1,25 @@
-import type { EditorBlock as GeneratedEditorBlock } from '#lib/graphql/generated.ts'
+import type {
+	CommonBlockFieldsFragment,
+	ResolvedPostFieldsFragment
+} from '#lib/graphql/generated.ts'
 
 /**
- * Common block attributes accessible on any block via GraphQL.
- * Specific block types (CoreParagraph, CoreGroup, etc.) have their own
- * typed attributes, but BlockRenderer needs generic access to common fields.
+ * Block types come from the page query itself. `CommonBlockFieldsFragment` is
+ * what codegen makes of lib/graphql/fragments/blocks.graphql plus the site's
+ * src/site/fragments.graphql: one member per block type, holding exactly the
+ * fields the query selects. A component that reads a field the query doesn't
+ * ask for, or one WordPress has renamed, fails `pnpm check` after `pnpm codegen`.
  */
-export interface BlockAttributes {
-	align?: string | null
-	backgroundColor?: string | null
-	textColor?: string | null
-	className?: string | null
-	fontSize?: string | null
-	fontFamily?: string | null
-	textAlign?: string | null
-	content?: string | null
-	verticalAlignment?: string | null
-	style?: string | Record<string, unknown> | null
-	layout?: string | Record<string, unknown> | null
-	height?: string | null
-	url?: string | null
-	alt?: string | null
-	src?: string | null
-	ordered?: boolean | null
-	level?: number | null
-	width?: string | null
-	isStackedOnMobile?: boolean | null
-	citation?: string | null
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	[key: string]: any
-}
+type QueriedBlock = CommonBlockFieldsFragment
 
-/**
- * Extended EditorBlock type that includes:
- * - `children` added by flatListToHierarchical at runtime
- * - `attributes` as a generic record (specific blocks narrow this further)
- * - `mediaDetails` for image blocks
- */
-export type EditorBlock = GeneratedEditorBlock & {
+/** Every block type name in the schema, e.g. 'CoreParagraph' or 'AcfHero'. */
+export type BlockType = QueriedBlock['__typename']
+
+/** What the server adds to a block after the query (lib/server/page.ts, CoreQuery, CorePostTemplate). */
+export interface BlockExtras {
+	/** Inner blocks, nested from the flat list by flatListToHierarchical. */
 	children?: EditorBlock[]
-	attributes?: BlockAttributes
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	mediaDetails?: any
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	resolvedPosts?: any[]
-	/** Pagination metadata attached by +page.server.ts for CoreQuery blocks */
+	/** Pagination metadata for CoreQuery blocks. */
 	paginationData?: {
 		currentPage: number
 		totalPages: number
@@ -51,11 +27,61 @@ export type EditorBlock = GeneratedEditorBlock & {
 		perPage: number
 		totalPosts: number
 	}
-	/** Post context fields attached by CorePostTemplate per iteration */
+	/** Post context: the page's own, or the post of a CorePostTemplate iteration. */
 	postTitle?: string
 	postDate?: string
 	postUri?: string
-	postFeaturedImage?: Record<string, unknown>
+	postFeaturedImage?: PostImage
+}
+
+/** A post's featured image: its alt text and every size WordPress generated. */
+export interface PostImage {
+	altText?: string | null
+	sizes: Array<{
+		name?: string | null
+		sourceUrl?: string | null
+		width?: string | null
+		height?: string | null
+	}>
+}
+
+/**
+ * One block type, as queried. A block component types its prop with this:
+ *
+ *   let { block }: { block: BlockOf<'CoreParagraph'> } = $props()
+ *
+ * and `block.attributes` then has the paragraph's queried attributes, no cast.
+ */
+export type BlockOf<T extends BlockType> = Extract<QueriedBlock, { __typename: T }> & BlockExtras
+
+/** A post as CoreQuery and CoreLatestPosts receive it (the ResolvedPostFields fragment). */
+export type ResolvedPost = ResolvedPostFieldsFragment
+
+/**
+ * Attributes of a block whose type isn't known: the handful BlockRenderer and
+ * the shared utilities read on any block, and everything else as `unknown`.
+ */
+export interface BlockAttributes {
+	align?: string | null
+	backgroundColor?: string | null
+	textColor?: string | null
+	className?: string | null
+	verticalAlignment?: string | null
+	style?: unknown
+	[key: string]: unknown
+}
+
+/**
+ * Any block, when its type isn't known: what BlockRenderer receives and what a
+ * container passes down as children. Every `BlockOf<...>` is assignable to it.
+ */
+export type EditorBlock = BlockExtras & {
+	__typename?: string
+	name?: string | null
+	type?: string | null
+	clientId?: string | null
+	parentClientId?: string | null
+	attributes?: BlockAttributes | null
 }
 
 /**

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
-		block: EditorBlock
+		block: BlockOf<'CoreAccordion'>
 	}
 
 	let { block }: Props = $props()
