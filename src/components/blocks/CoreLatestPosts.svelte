@@ -60,12 +60,14 @@
 						/>
 					</a>
 				{/if}
-				<div>
-					<a href={post.uri}>{@html post.title}</a>
-					{#if showDate && post.date}
+				{#if showDate && post.date}
+					<div>
+						<a href={post.uri}>{@html post.title}</a>
 						<span class="block text-sm opacity-50">{formatDate(post.date)}</span>
-					{/if}
-				</div>
+					</div>
+				{:else}
+					<a href={post.uri}>{@html post.title}</a>
+				{/if}
 			</li>
 		{/each}
 	</ul>

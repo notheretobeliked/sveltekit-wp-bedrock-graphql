@@ -11,8 +11,6 @@
 	let children = $derived(block.children ?? [])
 </script>
 
-<div class="flex flex-col">
-	{#each children as childBlock}
-		<BlockRenderer block={childBlock} forceFull />
-	{/each}
-</div>
+{#each children as childBlock}
+	<BlockRenderer block={childBlock} forceFull />
+{/each}

@@ -223,7 +223,7 @@
 	<Component {block} {animation} />
 {:else}
 	<div
-		class="{blockClass} {verticalAlignClasses} {alignClasses} {blockClasses.spacingClasses} {blockClasses.bgClasses} {blockClasses.textColorClasses} {blockClasses.className} {options.wrapperClass ??
+		class="block-wrapper {blockClass} {verticalAlignClasses} {alignClasses} {blockClasses.spacingClasses} {blockClasses.bgClasses} {blockClasses.textColorClasses} {blockClasses.className} {options.wrapperClass ??
 			''} {forceFullHeight ? 'h-full' : ''}"
 		class:block-reveal={shouldAnimate}
 		class:block-visible={visible}

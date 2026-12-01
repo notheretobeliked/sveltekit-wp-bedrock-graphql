@@ -38,8 +38,10 @@
 	@apply max-w-wide mx-auto;
 }
 
-/* Structural block spacing — divs get mb-8, prose elements render bare */
-.page-main > div {
+/* Structural block spacing. BlockRenderer wraps every non-prose block in
+   .block-wrapper, which gets the larger gap; prose elements render bare and
+   carry their own margins (site/typography.css). */
+.page-main > .block-wrapper {
 	@apply mb-8;
 }
 .page-main > *:last-child {

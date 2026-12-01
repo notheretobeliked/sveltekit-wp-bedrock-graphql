@@ -63,6 +63,6 @@
 	<Twitter {image} {metadescription} {pageTitle} {siteUrl} />
 {/key}
 
-<main id="main-content" class="md:px-0">{@render children?.()}</main>
+<main id="main-content">{@render children?.()}</main>
 
 <Footer {data} />

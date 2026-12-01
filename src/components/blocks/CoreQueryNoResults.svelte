@@ -11,8 +11,6 @@
 	let children = $derived(block.children ?? [])
 </script>
 
-<div>
-	{#each children as childBlock}
-		<BlockRenderer block={childBlock} />
-	{/each}
-</div>
+{#each children as childBlock}
+	<BlockRenderer block={childBlock} />
+{/each}

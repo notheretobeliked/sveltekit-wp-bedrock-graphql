@@ -39,37 +39,34 @@
 	let typographyClasses = $derived(classNames(fontSize, null, null, fontFamily))
 </script>
 
-<div class="accordion">
-	<!-- A heading, so the site's heading styles apply as they do in the editor. -->
-	<!-- Closed, the heading's own margin goes: nothing follows it inside the item. -->
-	<svelte:element this={`h${level}`} class="{typographyClasses} {isOpen ? '' : 'mb-0'}">
-		<button
-			type="button"
-			onclick={() => (isOpen = !isOpen)}
-			aria-expanded={isOpen}
-			class="flex w-full cursor-pointer items-center justify-between gap-4 py-[10px] text-left"
-		>
-			<span>{@html title}</span>
-			{#if showIcon}
-				<span
-					class="shrink-0 transition-transform duration-300 {isOpen ? 'rotate-45' : ''}"
-					aria-hidden="true">+</span
-				>
-			{/if}
-		</button>
-	</svelte:element>
-	<div
-		class="grid transition-[grid-template-rows] duration-300 ease-in-out"
-		style="grid-template-rows: {isOpen ? '1fr' : '0fr'}"
+<!-- A heading, so the site's heading styles apply as they do in the editor. -->
+<!-- Closed, the heading's own margin goes: nothing follows it inside the item. -->
+<svelte:element this={`h${level}`} class="{typographyClasses} {isOpen ? '' : 'mb-0'}">
+	<button
+		type="button"
+		onclick={() => (isOpen = !isOpen)}
+		aria-expanded={isOpen}
+		class="flex w-full cursor-pointer items-center justify-between gap-4 py-[10px] text-left"
 	>
-		<div class="overflow-hidden">
-			<!-- No bottom padding, and the last block's margin is dropped: the gap below
-			     the accordion is the block spacing alone, as in the editor. -->
-			<div class="[&>*:last-child]:mb-0">
-				{#each panelChildren as childBlock}
-					<BlockRenderer block={childBlock} forceFull />
-				{/each}
-			</div>
-		</div>
+		<span>{@html title}</span>
+		{#if showIcon}
+			<span
+				class="shrink-0 transition-transform duration-300 {isOpen ? 'rotate-45' : ''}"
+				aria-hidden="true">+</span
+			>
+		{/if}
+	</button>
+</svelte:element>
+<div
+	class="grid transition-[grid-template-rows] duration-300 ease-in-out"
+	style="grid-template-rows: {isOpen ? '1fr' : '0fr'}"
+>
+	<!-- The grid row animates between 0fr and 1fr; this child clips the content.
+	     No bottom padding, and the last block's margin is dropped: the gap below
+	     the accordion is the block spacing alone, as in the editor. -->
+	<div class="overflow-hidden [&>*:last-child]:mb-0">
+		{#each panelChildren as childBlock}
+			<BlockRenderer block={childBlock} forceFull />
+		{/each}
 	</div>
 </div>
