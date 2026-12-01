@@ -1,6 +1,6 @@
 import { WORDPRESS_URL } from '$env/static/private'
 import PreviewById from '$lib/graphql/query/preview-by-id.graphql?raw'
-import { checkResponse, graphqlQuery, reportGraphQLErrors } from '$lib/utilities/graphql'
+import { checkResponse, failRequest, graphqlQuery, reportGraphQLErrors } from '$lib/utilities/graphql'
 import { error, isHttpError, isRedirect, redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
 import type { EditorBlock } from '$lib/types/wp-types'
@@ -33,7 +33,8 @@ async function tokenIsValid(token: string): Promise<boolean> {
 		const response = await fetch(new URL('/wp-json/sveltekit/v1/validate-token', WORDPRESS_URL), {
 			method: 'POST',
 			headers: { 'X-Preview-Token': token },
-			cache: 'no-store'
+			cache: 'no-store',
+			signal: AbortSignal.timeout(5_000)
 		})
 		// Only a clear "no" counts: if the check itself fails, fall through to the 404.
 		return response.status !== 401
@@ -42,7 +43,15 @@ async function tokenIsValid(token: string): Promise<boolean> {
 	}
 }
 
-export const load: PageServerLoad = async function load({ url }) {
+export const load: PageServerLoad = async function load({ url, setHeaders }) {
+	// The address carries a preview token: never cache it, and never send it on
+	// in a Referer header.
+	setHeaders({
+		'cache-control': 'private, no-store',
+		'referrer-policy': 'no-referrer',
+		'x-robots-tag': 'noindex'
+	})
+
 	// Check if this is a preview request
 	const isPreview = url.searchParams.has('preview') || url.searchParams.has('p') || url.searchParams.has('page_id')
 	const previewId = url.searchParams.get('p') || url.searchParams.get('page_id')
@@ -72,7 +81,8 @@ export const load: PageServerLoad = async function load({ url }) {
 			pageResponse = await graphqlQuery(
 				PreviewById,
 				{ id: previewId },
-				{ token: previewToken }
+				// An editor is waiting on this, and it loads unpublished content uncached.
+				{ token: previewToken, timeoutMs: 15_000 }
 			)
 		} else {
 			// Fallback - shouldn't normally reach here
@@ -98,7 +108,7 @@ export const load: PageServerLoad = async function load({ url }) {
 			if (previewId && previewToken && !(await tokenIsValid(previewToken))) {
 				throw redirect(302, backendPreviewUrl(url, previewId))
 			}
-			error(404, `Preview not found for post ID: ${previewId}`)
+			error(404, 'Preview not found')
 		}
 
 		// Validate preview status
@@ -128,25 +138,11 @@ export const load: PageServerLoad = async function load({ url }) {
 			}
 		}
 	} catch (err: unknown) {
-		// Check if it's already an HTTP error (like a 404) or a redirect
+		// 404s, deliberate HTTP errors and redirects pass through as they are.
 		if (isHttpError(err) || isRedirect(err)) {
 			throw err
 		}
 
-		// Check if it's a response with status
-		if (err instanceof Response) {
-			const status = err.status
-			error(status || 500, `Error fetching preview: ${await err.text()}`)
-		}
-
-		// For errors with status property
-		const httpError = err as { status?: number; message?: string }
-		if (httpError.status) {
-			error(httpError.status, httpError.message || 'Preview error')
-		}
-
-		// For any other error
-		const errorMessage = err instanceof Error ? err.message : 'Internal Server Error'
-		error(500, errorMessage)
+		failRequest(500, `Failed to load preview: ${err instanceof Error ? err.message : String(err)}`)
 	}
 }

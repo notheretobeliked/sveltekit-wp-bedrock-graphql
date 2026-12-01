@@ -1,0 +1,10 @@
+# Security headers for prerendered pages and static files on Cloudflare (this
+# file is ignored on other hosts). Pages rendered on request get the same
+# headers from src/hooks.server.ts, because this file doesn't apply to them.
+# Keep the two lists in sync.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000

@@ -1,8 +1,31 @@
-import { GRAPHQL_ENDPOINT } from '$env/static/private'
+import { building } from '$app/environment'
+import * as privateEnv from '$env/static/private'
 import { error } from '@sveltejs/kit'
+
+const { GRAPHQL_ENDPOINT } = privateEnv
+// Optional in development; the backend requires it everywhere else.
+const GRAPHQL_SECRET = (privateEnv as Record<string, string | undefined>).GRAPHQL_SECRET
+
+/**
+ * Throws an HTTP error whose detail is only shown where it is safe to.
+ *
+ * During a build the full message is thrown, so the build log says what broke.
+ * At runtime the detail goes to the server log and visitors get a generic
+ * message: backend errors name schema fields and internals.
+ */
+export function failRequest(status: number, detail: string): never {
+	if (building) {
+		error(status, detail)
+	}
+	console.error(detail)
+	error(status, status === 502 ? 'Bad Gateway' : 'Internal Error')
+}
 
 export function checkResponse(response: Response) {
 	const { headers, ok } = response
+	if (response.status === 401) {
+		failRequest(502, 'GraphQL backend refused the request: GRAPHQL_SECRET is missing or wrong')
+	}
 	if (!ok) {
 		error(502, 'Bad Gateway')
 	}
@@ -82,17 +105,15 @@ export function assertGraphQLSucceeded(json: unknown, context: string): void {
 	const messages = describeGraphQLErrors(payload)
 
 	if (messages.length > 0 && payload?.data == null) {
-		error(502, `GraphQL backend rejected the query (${context}): ${messages.join('; ')}`)
+		failRequest(502, `GraphQL backend rejected the query (${context}): ${messages.join('; ')}`)
 	}
 }
 
 interface GraphQLOptions {
-	/** Include authentication headers */
-	includeAuth?: boolean
-	/** Original request (for cookie forwarding) */
-	request?: Request
 	/** Preview token from WordPress */
 	token?: string
+	/** Give up after this long. Defaults to 20s while building, 5s at runtime. */
+	timeoutMs?: number
 }
 
 export async function graphqlQuery(
@@ -109,12 +130,9 @@ export async function graphqlQuery(
 		headers['X-Preview-Token'] = options.token
 	}
 
-	// Forward cookies from request if includeAuth is set
-	if (options?.includeAuth && options?.request) {
-		const cookie = options.request.headers.get('cookie')
-		if (cookie) {
-			headers['Cookie'] = cookie
-		}
+	// The backend only answers GraphQL requests that carry the shared secret.
+	if (GRAPHQL_SECRET) {
+		headers['X-GraphQL-Secret'] = GRAPHQL_SECRET
 	}
 
 	return fetch(GRAPHQL_ENDPOINT, {
@@ -127,6 +145,7 @@ export async function graphqlQuery(
 		// 'no-store', not 'no-cache': Cloudflare Workers reject the latter.
 		cache: 'no-store',
 		// A stalled backend fails the request instead of hanging the render (or build).
-		signal: AbortSignal.timeout(20_000)
+		// Shorter at runtime: a visitor's request shouldn't hold a backend worker for long.
+		signal: AbortSignal.timeout(options?.timeoutMs ?? (building ? 20_000 : 5_000))
 	})
 }

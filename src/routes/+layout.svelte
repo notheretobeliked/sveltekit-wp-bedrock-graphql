@@ -29,7 +29,8 @@
 
 </script>
 <svelte:head>
-	{#if plausibleDomain}
+	<!-- Not on previews: the script reports the page address, which there carries a token. -->
+	{#if plausibleDomain && $page.url.pathname !== '/preview'}
 		<script defer data-domain={plausibleDomain} data-api="/plas/event" src="/plas/script.js"></script>
 	{/if}
 	{#if $page.data.noindex || $page.error}

@@ -19,7 +19,11 @@ if (!endpoint) {
 
 const response = await fetch(endpoint, {
 	method: 'POST',
-	headers: { 'content-type': 'application/json' },
+	headers: {
+		'content-type': 'application/json',
+		// The backend only answers requests carrying the shared secret (see .env.example).
+		...(process.env.GRAPHQL_SECRET ? { 'x-graphql-secret': process.env.GRAPHQL_SECRET } : {})
+	},
 	// Descriptions are kept so codegen can carry them into generated.ts as JSDoc.
 	// Deprecated arguments are kept too: introspection omits them by default, so the
 	// snapshot would reject arguments WordPress still accepts (e.g. `asPreview`,
@@ -28,6 +32,11 @@ const response = await fetch(endpoint, {
 		query: getIntrospectionQuery({ descriptions: true, inputValueDeprecation: true })
 	})
 })
+
+if (response.status === 401) {
+	console.error('Introspection refused (401): set GRAPHQL_SECRET in .env to the backend\'s value.')
+	process.exit(1)
+}
 
 if (!response.ok) {
 	console.error(`Introspection failed: ${response.status} ${response.statusText}`)

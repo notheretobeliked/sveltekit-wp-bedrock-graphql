@@ -51,7 +51,7 @@ The repo for the stock Wordpress with required plugins is [here](https://github.
    - `GRAPHQL_ENDPOINT` - your WordPress GraphQL URL (e.g. `http://my-site.test/wp/graphql`)
    - `WORDPRESS_URL` - your WordPress base URL (e.g. `http://my-site.test`)
    - `PUBLIC_SITE_URL` - the public URL of your frontend (used for meta tags)
-   - `MENU_SLUG` - your WordPress menu slug (default: `main-menu`)
+   - `GRAPHQL_SECRET` - the same value as `GRAPHQL_SECRET` in the backend's `.env` (optional against a local backend in development mode)
 
 3. Install dependencies:
    ```
@@ -75,11 +75,9 @@ The repo for the stock Wordpress with required plugins is [here](https://github.
 | `GRAPHQL_ENDPOINT` | Yes | WordPress GraphQL URL (e.g. `http://my-site.test/wp/graphql`) |
 | `WORDPRESS_URL` | Yes | WordPress base URL |
 | `PUBLIC_SITE_URL` | Yes | Public frontend URL (for OpenGraph/meta tags) |
-| `MENU_SLUG` | Yes | WordPress menu slug to query |
+| `GRAPHQL_SECRET` | Yes, outside local development | Shared secret the backend requires on every GraphQL request. Must match the backend's `GRAPHQL_SECRET`. Needed at build time and at runtime |
 | `CDN_URL` | No | CDN URL for asset rewriting (leave empty for WordPress URLs) |
 | `PUBLIC_PLAUSIBLE_DOMAIN` | No | Plausible site domain; adds the analytics script, proxied through `/plas/*` so ad-blockers don't block it (leave empty for none) |
-| `WP_USERNAME` | No | WordPress username for preview authentication |
-| `WP_APP_PW` | No | WordPress application password for preview authentication |
 
 ## Project structure
 
