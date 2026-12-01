@@ -1,0 +1,6 @@
+# Generated from each site's own WordPress, so on a template update the site
+# keeps its copy rather than getting a conflict. Run `pnpm codegen` after the
+# merge to pick up any query changes the template made.
+# Needs `git config merge.ours.driver true`, which `pnpm install` sets.
+src/lib/graphql/generated.ts merge=ours
+src/lib/graphql/schema.graphql merge=ours

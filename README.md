@@ -126,6 +126,11 @@ changes, so template updates merge without conflicts. `pnpm template:check`
 lists any template-owned file a site has changed; the site-owned paths are in
 `.template-site-paths`.
 
+After merging a template update, run `pnpm codegen`. The generated types and the
+schema snapshot come from each site's own WordPress, so git keeps the site's
+copy during the merge (`.gitattributes`) and codegen then brings in whatever
+the template changed in its queries.
+
 ## Adding custom blocks
 
 1. Create an ACF block in WordPress (via ACF or `acf-composer`)
