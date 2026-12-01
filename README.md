@@ -149,7 +149,7 @@ pnpm compare:editor /about
 pnpm compare:editor / --backend ../backend
 ```
 
-**The site is the reference.** When the two differ, change the backend's editor
+**In a site built from this template, the site is the reference.** When the two differ, change the backend's editor
 styles (`resources/css/` in the theme) until the editor matches the site, never
 the other way around. It needs the local backend (it logs in through wp-cli);
 `--backend` or `BACKEND_DIR` points at its Bedrock root. It exits 1 when it
