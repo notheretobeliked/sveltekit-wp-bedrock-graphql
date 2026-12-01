@@ -47,28 +47,25 @@
 </script>
 
 {#if posts.length > 0}
-	<ul class="list-none p-0 m-0 flex flex-col gap-4 {attrs?.className ?? ''}">
+	<ul class="m-0 list-none p-0 [&>li:last-child]:mb-0 {attrs?.className ?? ''}">
 		{#each posts as post}
-			<li>
-				<a
-					href={post.uri}
-					class="flex gap-4 items-start no-underline hover:opacity-75 transition-opacity duration-200"
-				>
-					{#if showImage && post.featuredImage}
+			<li class="flex items-start gap-4">
+				{#if showImage && post.featuredImage}
+					<a href={post.uri} class="shrink-0 border-none" tabindex="-1" aria-hidden="true">
 						<img
 							src={getThumbnail(post.featuredImage)}
-							alt={post.featuredImage.altText || post.title}
-							class="w-16 h-16 object-cover flex-shrink-0"
+							alt=""
+							class="h-16 w-16 object-cover"
 							loading="lazy"
 						/>
+					</a>
+				{/if}
+				<div>
+					<a href={post.uri}>{@html post.title}</a>
+					{#if showDate && post.date}
+						<span class="block font-sans text-sm opacity-50">{formatDate(post.date)}</span>
 					{/if}
-					<div>
-						<span class="font-sans">{@html post.title}</span>
-						{#if showDate && post.date}
-							<span class="block text-sm opacity-50 font-sans">{formatDate(post.date)}</span>
-						{/if}
-					</div>
-				</a>
+				</div>
 			</li>
 		{/each}
 	</ul>

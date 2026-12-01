@@ -121,6 +121,9 @@ fragment CommonBlockFields on EditorBlock {
 	}
 	... on CoreAccordionHeading {
 		attributes {
+			# Aliased: `level` is nullable here but required on CoreHeading, and one
+			# selection can't hold both.
+			headingLevel: level
 			fontSize
 			fontFamily
 			showIcon
