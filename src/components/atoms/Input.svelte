@@ -6,12 +6,7 @@
 		labelText?: string
 	}
 
-	let {
-		showLabel = false,
-		placeholderText = '',
-		type = 'text',
-		labelText = ''
-	}: Props = $props()
+	let { showLabel = false, placeholderText = '', type = 'text', labelText = '' }: Props = $props()
 </script>
 
 <label class="flex flex-col gap-1">

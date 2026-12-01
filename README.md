@@ -38,15 +38,18 @@ The repo for the stock Wordpress with required plugins is [here](https://github.
 ## Installation
 
 1. Clone the repo:
+
    ```
    git clone <repo-url> my-site-frontend
    cd my-site-frontend
    ```
 
 2. Copy and configure environment:
+
    ```
    cp .env.example .env
    ```
+
    Edit `.env` with your values:
    - `GRAPHQL_ENDPOINT` - your WordPress GraphQL URL (e.g. `http://my-site.test/wp/graphql`)
    - `WORDPRESS_URL` - your WordPress base URL (e.g. `http://my-site.test`)
@@ -54,11 +57,13 @@ The repo for the stock Wordpress with required plugins is [here](https://github.
    - `GRAPHQL_SECRET` - the same value as `GRAPHQL_SECRET` in the backend's `.env` (optional against a local backend in development mode)
 
 3. Install dependencies:
+
    ```
    pnpm install
    ```
 
 4. Generate GraphQL types (requires a running WordPress backend):
+
    ```
    pnpm codegen
    ```
@@ -70,14 +75,14 @@ The repo for the stock Wordpress with required plugins is [here](https://github.
 
 ## Environment variables
 
-| Variable | Required | Description |
-|---|---|---|
-| `GRAPHQL_ENDPOINT` | Yes | WordPress GraphQL URL (e.g. `http://my-site.test/wp/graphql`) |
-| `WORDPRESS_URL` | Yes | WordPress base URL |
-| `PUBLIC_SITE_URL` | Yes | Public frontend URL (for OpenGraph/meta tags) |
-| `GRAPHQL_SECRET` | Yes, outside local development | Shared secret the backend requires on every GraphQL request. Must match the backend's `GRAPHQL_SECRET`. Needed at build time and at runtime |
-| `CDN_URL` | No | CDN URL for asset rewriting (leave empty for WordPress URLs) |
-| `PUBLIC_PLAUSIBLE_DOMAIN` | No | Plausible site domain; adds the analytics script, proxied through `/plas/*` so ad-blockers don't block it (leave empty for none) |
+| Variable                  | Required                       | Description                                                                                                                                 |
+| ------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GRAPHQL_ENDPOINT`        | Yes                            | WordPress GraphQL URL (e.g. `http://my-site.test/wp/graphql`)                                                                               |
+| `WORDPRESS_URL`           | Yes                            | WordPress base URL                                                                                                                          |
+| `PUBLIC_SITE_URL`         | Yes                            | Public frontend URL (for OpenGraph/meta tags)                                                                                               |
+| `GRAPHQL_SECRET`          | Yes, outside local development | Shared secret the backend requires on every GraphQL request. Must match the backend's `GRAPHQL_SECRET`. Needed at build time and at runtime |
+| `CDN_URL`                 | No                             | CDN URL for asset rewriting (leave empty for WordPress URLs)                                                                                |
+| `PUBLIC_PLAUSIBLE_DOMAIN` | No                             | Plausible site domain; adds the analytics script, proxied through `/plas/*` so ad-blockers don't block it (leave empty for none)            |
 
 ## Project structure
 
@@ -139,15 +144,15 @@ For ISR/revalidation, set the `VERCEL_WEBHOOK` env var in your WordPress backend
 
 ## Scripts
 
-| Command | Description |
-|---|---|
-| `pnpm dev` | Start development server |
-| `pnpm build` | Build for production |
-| `pnpm preview` | Preview production build locally |
+| Command        | Description                         |
+| -------------- | ----------------------------------- |
+| `pnpm dev`     | Start development server            |
+| `pnpm build`   | Build for production                |
+| `pnpm preview` | Preview production build locally    |
 | `pnpm codegen` | Regenerate GraphQL TypeScript types |
-| `pnpm check` | Run Svelte and TypeScript checks |
-| `pnpm lint` | Run Prettier and ESLint |
-| `pnpm format` | Auto-format code with Prettier |
+| `pnpm check`   | Run Svelte and TypeScript checks    |
+| `pnpm lint`    | Run Prettier and ESLint             |
+| `pnpm format`  | Auto-format code with Prettier      |
 
 I would love to collaborate in turning this into a more fleshed out and fully formed system for the world to use. <a href="mailto:erik@nhtbl.studio">Reach out</a> if you're interested!
 

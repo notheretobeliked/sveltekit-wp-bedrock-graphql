@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreGroupAttributes } from '$lib/graphql/generated'
-	import BlockRenderer from '$components/BlockRenderer.svelte'
-	import RevealText from '$components/effects/RevealText.svelte'
-	import Parallax from '$components/effects/Parallax.svelte'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreGroupAttributes } from '#lib/graphql/generated.ts'
+	import BlockRenderer from '#components/BlockRenderer.svelte'
+	import RevealText from '#components/effects/RevealText.svelte'
+	import Parallax from '#components/effects/Parallax.svelte'
 	import { setContext } from 'svelte'
 
 	interface Props {
@@ -32,8 +32,7 @@
 			// the legacy string form.
 			const value =
 				bg && typeof bg === 'object'
-					? ((bg as Record<string, unknown>).top ??
-						(bg as Record<string, unknown>).left)
+					? ((bg as Record<string, unknown>).top ?? (bg as Record<string, unknown>).left)
 					: bg
 			if (value === undefined || value === null || value === '') return 'gap-0'
 			if (value === '0' || value === 0) return 'gap-0'
@@ -103,8 +102,7 @@
 	// fall back to sectionContentAlign in that case so authors can rely on
 	// `center` for vertically centred stacks.
 	let onlyChildIsColumns = $derived(
-		children.length === 1 &&
-			(children[0] as { name?: string })?.name === 'core/columns'
+		children.length === 1 && (children[0] as { name?: string })?.name === 'core/columns'
 	)
 	let useFillLayout = $derived(
 		hasMinHeight && (sectionContentAlign === 'stretch' || onlyChildIsColumns)
@@ -149,12 +147,7 @@
 	})
 
 	let wrapperClasses = $derived(
-		[
-			layoutClasses,
-			gapClass,
-			sectionClasses,
-			isConstrained ? 'section-group-constrained' : ''
-		]
+		[layoutClasses, gapClass, sectionClasses, isConstrained ? 'section-group-constrained' : '']
 			.filter(Boolean)
 			.join(' ')
 	)

@@ -1,4 +1,4 @@
-import type { EditorBlock as GeneratedEditorBlock } from '$lib/graphql/generated'
+import type { EditorBlock as GeneratedEditorBlock } from '#lib/graphql/generated.ts'
 
 /**
  * Common block attributes accessible on any block via GraphQL.

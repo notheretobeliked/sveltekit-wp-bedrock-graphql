@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreColumnsAttributes, CoreColumnAttributes } from '$lib/graphql/generated'
-	import BlockRenderer from '$components/BlockRenderer.svelte'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreColumnsAttributes, CoreColumnAttributes } from '#lib/graphql/generated.ts'
+	import BlockRenderer from '#components/BlockRenderer.svelte'
 	import { getContext } from 'svelte'
 
 	interface Props {
@@ -27,14 +27,18 @@
 	// (e.g. "50% 50%" + gap = >100%, but "50fr 50fr" + gap = exactly 100%).
 	let gridTemplateColumns = $derived.by(() => {
 		const children = block.children || []
-		return children.map((child: EditorBlock) => {
-			const childAttrs = child.attributes as CoreColumnAttributes | undefined
-			const width = childAttrs?.width
-			if (!width) return '1fr'
-			const pct = parseFloat(width)
-			if (!isNaN(pct)) return `${pct}fr`
-			return width
-		}).join(' ') || '1fr'
+		return (
+			children
+				.map((child: EditorBlock) => {
+					const childAttrs = child.attributes as CoreColumnAttributes | undefined
+					const width = childAttrs?.width
+					if (!width) return '1fr'
+					const pct = parseFloat(width)
+					if (!isNaN(pct)) return `${pct}fr`
+					return width
+				})
+				.join(' ') || '1fr'
+		)
 	})
 
 	let isStackedOnMobile = $derived(attrs?.isStackedOnMobile ?? false)
@@ -49,7 +53,9 @@
 				const tw = presetToSpacing(blockGap)
 				if (tw) return `gap-${tw}`
 			}
-		} catch { /* use default */ }
+		} catch {
+			/* use default */
+		}
 		return 'gap-4'
 	})
 
@@ -64,11 +70,7 @@
 	let children = $derived(block.children || [])
 </script>
 
-<div
-	class={cssClasses}
-	data-stacked={isStackedOnMobile}
-	style={gridStyle}
->
+<div class={cssClasses} data-stacked={isStackedOnMobile} style={gridStyle}>
 	{#each children as childBlock, i}
 		<BlockRenderer block={childBlock} staggerIndex={i} />
 	{/each}

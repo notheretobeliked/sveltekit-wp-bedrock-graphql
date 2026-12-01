@@ -8,11 +8,7 @@
 		dataSectionBehavior?: string | null
 	}
 
-	let {
-		children,
-		class: className = '',
-		dataSectionBehavior = null
-	}: Props = $props()
+	let { children, class: className = '', dataSectionBehavior = null }: Props = $props()
 
 	let root: HTMLDivElement | undefined = $state()
 
@@ -39,9 +35,7 @@
 		const units: HTMLElement[] = []
 		for (const child of Array.from(container.children) as HTMLElement[]) {
 			if (child.classList.contains('core-columns')) {
-				const grid = child.querySelector(
-					':scope > .corecolumns'
-				) as HTMLElement | null
+				const grid = child.querySelector(':scope > .corecolumns') as HTMLElement | null
 				if (grid) {
 					for (const col of Array.from(grid.children) as HTMLElement[]) {
 						if (col.classList.contains('core-column')) units.push(col)
@@ -144,10 +138,6 @@
 	})
 </script>
 
-<div
-	bind:this={root}
-	class={className}
-	data-section-behavior={dataSectionBehavior}
->
+<div bind:this={root} class={className} data-section-behavior={dataSectionBehavior}>
 	{@render children?.()}
 </div>

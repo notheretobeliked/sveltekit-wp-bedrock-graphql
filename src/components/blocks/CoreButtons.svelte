@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreButtonsAttributes } from '$lib/graphql/generated'
-	import CoreButton from '$components/blocks/CoreButton.svelte'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreButtonsAttributes } from '#lib/graphql/generated.ts'
+	import CoreButton from '#components/blocks/CoreButton.svelte'
 
 	interface Props {
 		block: EditorBlock
@@ -35,9 +35,7 @@
 </script>
 
 <div class="px-2 md:px-0">
-	<div
-		class={`m-auto flex ${justifyContentClass(justifyContent)}`}
-	>
+	<div class={`m-auto flex ${justifyContentClass(justifyContent)}`}>
 		{#each children as buttonBlock}
 			<CoreButton block={buttonBlock} />
 		{/each}

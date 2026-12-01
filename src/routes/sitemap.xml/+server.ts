@@ -1,5 +1,5 @@
-import { PUBLIC_SITE_URL } from '$env/static/public'
-import { fetchPublishedContent, indexable } from '$lib/server/content-index'
+import { PUBLIC_SITE_URL } from '$app/env/public'
+import { fetchPublishedContent, indexable } from '#lib/server/content-index.ts'
 import type { RequestHandler } from './$types'
 
 // Built with the site: content changes trigger a rebuild, so it is never stale,

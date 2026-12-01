@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreQueryPaginationNumbersAttributes } from '$lib/graphql/generated'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreQueryPaginationNumbersAttributes } from '#lib/graphql/generated.ts'
 
 	interface Props {
 		block: EditorBlock
@@ -47,10 +47,7 @@
 		{#if pageNum === '...'}
 			<span class="px-2 py-1">…</span>
 		{:else if pageNum === currentPage}
-			<span
-				class="px-3 py-1 bg-black text-white border border-black"
-				aria-current="page"
-			>
+			<span class="px-3 py-1 bg-black text-white border border-black" aria-current="page">
 				{pageNum}
 			</span>
 		{:else}

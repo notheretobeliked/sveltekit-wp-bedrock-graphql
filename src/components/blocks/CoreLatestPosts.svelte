@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreLatestPostsAttributes } from '$lib/graphql/generated'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreLatestPostsAttributes } from '#lib/graphql/generated.ts'
 
 	interface ResolvedPostImageSize {
 		sourceUrl: string
@@ -50,7 +50,10 @@
 	<ul class="list-none p-0 m-0 flex flex-col gap-4 {attrs?.className ?? ''}">
 		{#each posts as post}
 			<li>
-				<a href={post.uri} class="flex gap-4 items-start no-underline hover:opacity-75 transition-opacity duration-200">
+				<a
+					href={post.uri}
+					class="flex gap-4 items-start no-underline hover:opacity-75 transition-opacity duration-200"
+				>
 					{#if showImage && post.featuredImage}
 						<img
 							src={getThumbnail(post.featuredImage)}

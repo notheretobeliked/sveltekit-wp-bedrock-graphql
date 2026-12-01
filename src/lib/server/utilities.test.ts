@@ -6,7 +6,7 @@ import {
 	normalizeAssetUrlsInObject,
 	normalizeEditorBlock
 } from './utilities'
-import type { EditorBlock } from '$lib/types/wp-types'
+import type { EditorBlock } from '#lib/types/wp-types.ts'
 
 // The mock env sets WORDPRESS_URL = 'https://cms.example.com' and CDN_URL = 'https://cdn.example.com'
 
@@ -53,29 +53,32 @@ describe('URLs that only look like backend URLs', () => {
 
 describe('normalizeAssetUrl', () => {
 	it('rewrites asset URLs to the CDN', () => {
-		expect(normalizeAssetUrl('https://cms.example.com/wp-content/uploads/photo.jpg'))
-			.toBe('https://cdn.example.com/wp-content/uploads/photo.jpg')
+		expect(normalizeAssetUrl('https://cms.example.com/wp-content/uploads/photo.jpg')).toBe(
+			'https://cdn.example.com/wp-content/uploads/photo.jpg'
+		)
 	})
 
 	it('handles various asset extensions', () => {
-		expect(normalizeAssetUrl('https://cms.example.com/file.pdf'))
-			.toBe('https://cdn.example.com/file.pdf')
-		expect(normalizeAssetUrl('https://cms.example.com/video.mp4'))
-			.toBe('https://cdn.example.com/video.mp4')
-		expect(normalizeAssetUrl('https://cms.example.com/image.webp'))
-			.toBe('https://cdn.example.com/image.webp')
-		expect(normalizeAssetUrl('https://cms.example.com/image.avif'))
-			.toBe('https://cdn.example.com/image.avif')
+		expect(normalizeAssetUrl('https://cms.example.com/file.pdf')).toBe(
+			'https://cdn.example.com/file.pdf'
+		)
+		expect(normalizeAssetUrl('https://cms.example.com/video.mp4')).toBe(
+			'https://cdn.example.com/video.mp4'
+		)
+		expect(normalizeAssetUrl('https://cms.example.com/image.webp')).toBe(
+			'https://cdn.example.com/image.webp'
+		)
+		expect(normalizeAssetUrl('https://cms.example.com/image.avif')).toBe(
+			'https://cdn.example.com/image.avif'
+		)
 	})
 
 	it('does not rewrite non-asset URLs', () => {
-		expect(normalizeAssetUrl('https://cms.example.com/page'))
-			.toBe('https://cms.example.com/page')
+		expect(normalizeAssetUrl('https://cms.example.com/page')).toBe('https://cms.example.com/page')
 	})
 
 	it('does not rewrite external asset URLs', () => {
-		expect(normalizeAssetUrl('https://other.com/photo.jpg'))
-			.toBe('https://other.com/photo.jpg')
+		expect(normalizeAssetUrl('https://other.com/photo.jpg')).toBe('https://other.com/photo.jpg')
 	})
 })
 
@@ -117,9 +120,27 @@ describe('normalizeAssetUrlsInObject', () => {
 describe('flatListToHierarchical', () => {
 	it('converts a flat list into a tree based on parentClientId', () => {
 		const flat = [
-			{ clientId: '1', parentClientId: null, name: 'core/group', type: 'CoreGroup', attributes: {} },
-			{ clientId: '2', parentClientId: '1', name: 'core/paragraph', type: 'CoreParagraph', attributes: { content: 'Hello' } },
-			{ clientId: '3', parentClientId: '1', name: 'core/paragraph', type: 'CoreParagraph', attributes: { content: 'World' } }
+			{
+				clientId: '1',
+				parentClientId: null,
+				name: 'core/group',
+				type: 'CoreGroup',
+				attributes: {}
+			},
+			{
+				clientId: '2',
+				parentClientId: '1',
+				name: 'core/paragraph',
+				type: 'CoreParagraph',
+				attributes: { content: 'Hello' }
+			},
+			{
+				clientId: '3',
+				parentClientId: '1',
+				name: 'core/paragraph',
+				type: 'CoreParagraph',
+				attributes: { content: 'World' }
+			}
 		]
 		const tree = flatListToHierarchical(flat as unknown as Record<string, unknown>[])
 		expect(tree).toHaveLength(1)
@@ -134,8 +155,20 @@ describe('flatListToHierarchical', () => {
 
 	it('handles multiple root-level blocks', () => {
 		const flat = [
-			{ clientId: '1', parentClientId: null, name: 'core/paragraph', type: 'CoreParagraph', attributes: {} },
-			{ clientId: '2', parentClientId: null, name: 'core/heading', type: 'CoreHeading', attributes: {} }
+			{
+				clientId: '1',
+				parentClientId: null,
+				name: 'core/paragraph',
+				type: 'CoreParagraph',
+				attributes: {}
+			},
+			{
+				clientId: '2',
+				parentClientId: null,
+				name: 'core/heading',
+				type: 'CoreHeading',
+				attributes: {}
+			}
 		]
 		const tree = flatListToHierarchical(flat as unknown as Record<string, unknown>[])
 		expect(tree).toHaveLength(2)
@@ -151,7 +184,13 @@ describe('flatListToHierarchical', () => {
 
 	it('keeps core/image blocks that have a url', () => {
 		const flat = [
-			{ clientId: '1', parentClientId: null, name: 'core/image', type: 'CoreImage', attributes: { url: 'https://cms.example.com/photo.jpg' } }
+			{
+				clientId: '1',
+				parentClientId: null,
+				name: 'core/image',
+				type: 'CoreImage',
+				attributes: { url: 'https://cms.example.com/photo.jpg' }
+			}
 		]
 		const tree = flatListToHierarchical(flat as unknown as Record<string, unknown>[])
 		expect(tree).toHaveLength(1)
@@ -189,7 +228,11 @@ describe('normalizeEditorBlock', () => {
 	it('rewrites asset src to CDN', () => {
 		const block = {
 			name: 'core/image',
-			attributes: { src: 'https://cms.example.com/photo.jpg', url: 'https://cms.example.com/photo.jpg', alt: 'Photo' }
+			attributes: {
+				src: 'https://cms.example.com/photo.jpg',
+				url: 'https://cms.example.com/photo.jpg',
+				alt: 'Photo'
+			}
 		} as unknown as EditorBlock
 		const result = normalizeEditorBlock(block)
 		expect(result?.attributes?.src).toBe('https://cdn.example.com/photo.jpg')

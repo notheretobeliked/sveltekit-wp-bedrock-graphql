@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreQuoteAttributes } from '$lib/graphql/generated'
-	import { classNames } from '$lib/utilities/utilities'
-	import { extractBlockClasses } from '$lib/utilities/block-attributes'
-	import { blockReveal } from '$lib/actions/block-reveal'
-	import BlockRenderer from '$components/BlockRenderer.svelte'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreQuoteAttributes } from '#lib/graphql/generated.ts'
+	import { classNames } from '#lib/utilities/utilities.ts'
+	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
+	import { blockReveal } from '#lib/actions/block-reveal.ts'
+	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
 		block: EditorBlock
@@ -19,12 +19,7 @@
 	let citation = $derived(attrs?.citation ?? '')
 	let customClasses = $derived(attrs?.className ?? '')
 	let attrClasses = $derived(
-		classNames(
-			attrs?.fontSize,
-			attrs?.textColor,
-			attrs?.textAlign,
-			attrs?.fontFamily
-		)
+		classNames(attrs?.fontSize, attrs?.textColor, attrs?.textAlign, attrs?.fontFamily)
 	)
 </script>
 

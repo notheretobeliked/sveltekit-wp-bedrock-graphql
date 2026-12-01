@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Component } from 'svelte'
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import { extractBlockClasses } from '$lib/utilities/block-attributes'
-	import { blockReveal } from '$lib/actions/block-reveal'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
+	import { blockReveal } from '#lib/actions/block-reveal.ts'
 
 	// Block component imports
 	import CoreButton from './blocks/CoreButton.svelte'
@@ -37,7 +37,10 @@
 	import CoreQueryPaginationNext from './blocks/CoreQueryPaginationNext.svelte'
 
 	// Component map keyed by block type (matches GraphQL `type` field)
-	const blockComponents: Record<string, Component<{ block: EditorBlock; animation?: { delay?: string } }>> = {
+	const blockComponents: Record<
+		string,
+		Component<{ block: EditorBlock; animation?: { delay?: string } }>
+	> = {
 		CoreAccordion,
 		CoreAccordionItem,
 		CoreButton,
@@ -139,12 +142,8 @@
 	// Scroll-triggered fade-in animation
 	let isTopLevel = $derived(!block.parentClientId)
 	let isContainer = $derived(containerTypes.has(blockType))
-	let shouldAnimate = $derived(
-		(isTopLevel && !isContainer) || staggerIndex !== undefined
-	)
-	let staggerDelay = $derived(
-		staggerIndex !== undefined ? `${staggerIndex * 0.15}s` : '0s'
-	)
+	let shouldAnimate = $derived((isTopLevel && !isContainer) || staggerIndex !== undefined)
+	let staggerDelay = $derived(staggerIndex !== undefined ? `${staggerIndex * 0.15}s` : '0s')
 
 	// Animation prop passed to prose components
 	let animation = $derived(shouldAnimate ? { delay: staggerDelay } : undefined)
@@ -181,7 +180,9 @@
 	<Component {block} {animation} />
 {:else}
 	<div
-		class="{blockClass} {verticalAlignClasses} {alignClasses} {blockClasses.spacingClasses} {blockClasses.bgClasses} {blockClasses.textColorClasses} {blockClasses.className} {forceFullHeight ? 'h-full' : ''}"
+		class="{blockClass} {verticalAlignClasses} {alignClasses} {blockClasses.spacingClasses} {blockClasses.bgClasses} {blockClasses.textColorClasses} {blockClasses.className} {forceFullHeight
+			? 'h-full'
+			: ''}"
 		class:block-reveal={shouldAnimate}
 		class:block-visible={visible}
 		style:transition-delay={shouldAnimate && staggerIndex !== undefined ? staggerDelay : undefined}

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreListItemAttributes } from '$lib/graphql/generated'
-	import { classNames } from '$lib/utilities/utilities'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreListItemAttributes } from '#lib/graphql/generated.ts'
+	import { classNames } from '#lib/utilities/utilities.ts'
 
 	interface Props {
 		block: EditorBlock
@@ -12,14 +12,7 @@
 	let attrs = $derived(block.attributes as CoreListItemAttributes | undefined)
 
 	let content = $derived(attrs?.content ?? '')
-	let attrClasses = $derived(
-		classNames(
-			attrs?.fontSize,
-			attrs?.textColor,
-			null,
-			attrs?.fontFamily
-		)
-	)
+	let attrClasses = $derived(classNames(attrs?.fontSize, attrs?.textColor, null, attrs?.fontFamily))
 </script>
 
 {#if content}

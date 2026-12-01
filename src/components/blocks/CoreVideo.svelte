@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreVideoAttributes } from '$lib/graphql/generated'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreVideoAttributes } from '#lib/graphql/generated.ts'
 
 	interface Props {
 		block: EditorBlock
@@ -59,9 +59,7 @@
 			Your browser does not support the video tag.
 		</video>
 	{:else}
-		<div class="bg-gray-200 p-4 text-center text-gray-500">
-			Video source not available
-		</div>
+		<div class="bg-gray-200 p-4 text-center text-gray-500">Video source not available</div>
 	{/if}
 
 	{#if caption}

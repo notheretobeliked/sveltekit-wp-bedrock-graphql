@@ -1,10 +1,20 @@
-import { WORDPRESS_URL } from '$env/static/private'
-import PreviewById from '$lib/graphql/query/preview-by-id.graphql?raw'
-import { checkResponse, failRequest, graphqlQuery, reportGraphQLErrors } from '$lib/utilities/graphql'
+import { WORDPRESS_URL } from '$app/env/private'
+import PreviewById from '#lib/graphql/query/preview-by-id.graphql?raw'
+
+import {
+	checkResponse,
+	failRequest,
+	graphqlQuery,
+	reportGraphQLErrors
+} from '#lib/utilities/graphql.ts'
+
 import { error, isHttpError, isRedirect, redirect } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import type { EditorBlock } from '$lib/types/wp-types'
-import { flatListToHierarchical, normalizeAssetUrlsInObject } from '$lib/server/utilities'
+import type { EditorBlock } from '#lib/types/wp-types.ts'
+import { flatListToHierarchical, normalizeAssetUrlsInObject } from '#lib/server/utilities.ts'
+
+/** The only other origin this route may redirect to. */
+const BACKEND_ORIGIN = new URL(WORDPRESS_URL).origin
 
 export const prerender = false // Disable prerendering for preview functionality
 
@@ -53,7 +63,9 @@ export const load: PageServerLoad = async function load({ url, setHeaders }) {
 	})
 
 	// Check if this is a preview request
-	const isPreview = url.searchParams.has('preview') || url.searchParams.has('p') || url.searchParams.has('page_id')
+	const isPreview =
+		url.searchParams.has('preview') || url.searchParams.has('p') || url.searchParams.has('page_id')
+
 	const previewId = url.searchParams.get('p') || url.searchParams.get('page_id')
 	const previewToken = url.searchParams.get('token')
 
@@ -69,7 +81,7 @@ export const load: PageServerLoad = async function load({ url, setHeaders }) {
 			// No token: the backend signs the editor in and sends them back with one.
 			// (wp-login.php can't do this itself, it refuses to redirect to another host.)
 			if (!previewId) error(400, 'Preview requires a post ID')
-			throw redirect(302, backendPreviewUrl(url, previewId))
+			throw redirect(302, backendPreviewUrl(url, previewId), { external: [BACKEND_ORIGIN] })
 		}
 	}
 
@@ -90,6 +102,7 @@ export const load: PageServerLoad = async function load({ url, setHeaders }) {
 		}
 
 		checkResponse(pageResponse)
+
 		const pageData = await pageResponse.json()
 
 		// Handle GraphQL errors. Preview is not prerendered and is the surface where
@@ -106,13 +119,18 @@ export const load: PageServerLoad = async function load({ url, setHeaders }) {
 			// null. Editors hit this from a tab left open for over an hour. Ask the
 			// backend for a fresh token; a fresh one is valid, so this can't loop.
 			if (previewId && previewToken && !(await tokenIsValid(previewToken))) {
-				throw redirect(302, backendPreviewUrl(url, previewId))
+				throw redirect(302, backendPreviewUrl(url, previewId), { external: [BACKEND_ORIGIN] })
 			}
 			error(404, 'Preview not found')
 		}
 
 		// Validate preview status
-		if (node.status && !['publish', 'draft', 'auto-draft', 'private', 'pending', 'future', 'inherit'].includes(node.status)) {
+		if (
+			node.status &&
+			!['publish', 'draft', 'auto-draft', 'private', 'pending', 'future', 'inherit'].includes(
+				node.status
+			)
+		) {
 			error(404, 'Preview not available')
 		}
 
@@ -126,7 +144,7 @@ export const load: PageServerLoad = async function load({ url, setHeaders }) {
 		return {
 			data: pageData.data,
 			uri: '/',
-			editorBlocks: editorBlocks,
+			editorBlocks,
 			isPreview: true,
 			// Previews are reachable by URL with a token; keep them out of search engines.
 			noindex: true,

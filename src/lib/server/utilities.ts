@@ -1,5 +1,5 @@
-import { WORDPRESS_URL, CDN_URL } from '$env/static/private'
-import type { EditorBlock } from '$lib/types/wp-types'
+import { WORDPRESS_URL, CDN_URL } from '$app/env/private'
+import type { EditorBlock } from '#lib/types/wp-types.ts'
 
 export interface HierarchicalOptions {
 	idKey?: string
@@ -42,7 +42,7 @@ export function flatListToHierarchical(
 	})
 
 	return tree
-		.map(block => normalizeEditorBlock(block as EditorBlock, pageData))
+		.map((block) => normalizeEditorBlock(block as EditorBlock, pageData))
 		.filter((block): block is EditorBlock => block !== null)
 }
 
@@ -99,10 +99,46 @@ export function normalizeAssetUrl(url: string): string {
 }
 
 const assetExtensionSet = new Set([
-	'gif', 'jpg', 'jpeg', 'png', 'webp', 'svg', 'bmp', 'tiff', 'tif', 'ico', 'avif', 'heic', 'heif',
-	'mp4', 'm4v', 'mov', 'avi', 'mkv', 'wmv', 'flv', 'webm', '3gp', 'ogv',
-	'mp3', 'wav', 'ogg', 'flac', 'm4a', 'wma', 'aif', 'aiff',
-	'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf'
+	'gif',
+	'jpg',
+	'jpeg',
+	'png',
+	'webp',
+	'svg',
+	'bmp',
+	'tiff',
+	'tif',
+	'ico',
+	'avif',
+	'heic',
+	'heif',
+	'mp4',
+	'm4v',
+	'mov',
+	'avi',
+	'mkv',
+	'wmv',
+	'flv',
+	'webm',
+	'3gp',
+	'ogv',
+	'mp3',
+	'wav',
+	'ogg',
+	'flac',
+	'm4a',
+	'wma',
+	'aif',
+	'aiff',
+	'pdf',
+	'doc',
+	'docx',
+	'xls',
+	'xlsx',
+	'ppt',
+	'pptx',
+	'txt',
+	'rtf'
 ])
 
 function isAssetUrl(url: string): boolean {
@@ -129,13 +165,13 @@ export function normalizeAssetUrlsInObject(obj: unknown): void {
 	if (obj === null || obj === undefined) return
 
 	if (Array.isArray(obj)) {
-		obj.forEach(item => normalizeAssetUrlsInObject(item))
+		obj.forEach((item) => normalizeAssetUrlsInObject(item))
 		return
 	}
 
 	if (typeof obj === 'object') {
 		const record = obj as Record<string, unknown>
-		Object.keys(record).forEach(key => {
+		Object.keys(record).forEach((key) => {
 			const val = record[key]
 			if (typeof val === 'string' && val.match(/^https?:\/\//)) {
 				record[key] = normalizeAnyUrl(val)
@@ -161,6 +197,7 @@ function normalizeHtmlContent(htmlContent: string): string {
 export function normalizeEditorBlock(block: EditorBlock, pageData?: PageData): EditorBlock | null {
 	// Block data from GraphQL is loosely structured — use record access for safe mutation
 	const attrs = block.attributes ?? ({} as EditorBlock['attributes'])
+
 	if (!block.attributes) block.attributes = attrs
 
 	// Remove empty core/image blocks that have no meaningful content
@@ -221,6 +258,7 @@ export function normalizeEditorBlock(block: EditorBlock, pageData?: PageData): E
 	if (attrs && typeof attrs.style === 'string') {
 		try {
 			const parsed = JSON.parse(attrs.style.replace(/var:preset\|/g, ''))
+
 			attrs.style = parsed
 
 			if (parsed?.elements?.link?.color?.text) {

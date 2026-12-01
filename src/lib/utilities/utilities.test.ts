@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { classNames, findImageSizeData, getSrcSet, textAlignClass } from './utilities'
-import type { ImageSize } from '$lib/types/wp-types'
+import type { ImageSize } from '#lib/types/wp-types.ts'
 
 describe('classNames', () => {
 	it('returns empty string when all args are null/undefined', () => {

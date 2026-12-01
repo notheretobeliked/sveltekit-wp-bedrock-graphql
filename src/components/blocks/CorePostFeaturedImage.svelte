@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CorePostFeaturedImageAttributes } from '$lib/graphql/generated'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CorePostFeaturedImageAttributes } from '#lib/graphql/generated.ts'
 
 	interface Props {
 		block: EditorBlock
@@ -16,7 +16,9 @@
 	let postFeaturedImage = $derived(block.postFeaturedImage)
 
 	let sizes = $derived(
-		(postFeaturedImage?.mediaDetails as Record<string, unknown>)?.sizes as Array<Record<string, string>> ?? []
+		((postFeaturedImage?.mediaDetails as Record<string, unknown>)?.sizes as Array<
+			Record<string, string>
+		>) ?? []
 	)
 	let altText = $derived((postFeaturedImage?.altText as string) ?? '')
 

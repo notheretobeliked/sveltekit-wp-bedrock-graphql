@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreButtonAttributes } from '$lib/graphql/generated'
-	import Button from '$components/atoms/Button.svelte'
-	import { textAlignClass } from '$lib/utilities/utilities'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreButtonAttributes } from '#lib/graphql/generated.ts'
+	import Button from '#components/atoms/Button.svelte'
+	import { textAlignClass } from '#lib/utilities/utilities.ts'
 
 	interface Props {
 		block: EditorBlock
@@ -32,5 +32,7 @@
 	{borderRadius}
 	fontSize={attrs?.fontSize ?? undefined}
 	fontFamily={attrs?.fontFamily ?? undefined}
-	className={[textAlignClass(attrs?.textAlign, attrs?.className), attrs?.className].filter(Boolean).join(' ')}
+	className={[textAlignClass(attrs?.textAlign, attrs?.className), attrs?.className]
+		.filter(Boolean)
+		.join(' ')}
 />

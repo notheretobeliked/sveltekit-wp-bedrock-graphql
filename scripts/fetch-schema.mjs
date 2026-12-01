@@ -34,7 +34,7 @@ const response = await fetch(endpoint, {
 })
 
 if (response.status === 401) {
-	console.error('Introspection refused (401): set GRAPHQL_SECRET in .env to the backend\'s value.')
+	console.error("Introspection refused (401): set GRAPHQL_SECRET in .env to the backend's value.")
 	process.exit(1)
 }
 

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const graphqlQuery = vi.fn()
 
-vi.mock('$lib/utilities/graphql', () => ({
+vi.mock('#lib/utilities/graphql.ts', () => ({
 	graphqlQuery: (...args: unknown[]) => graphqlQuery(...args),
 	checkResponse: () => {},
 	assertGraphQLSucceeded: () => {}
@@ -51,14 +51,23 @@ describe('fetchPublishedContent', () => {
 
 	it('skips items without a URI', async () => {
 		graphqlQuery.mockResolvedValueOnce(
-			page([null, { uri: null, modifiedGmt: null, noindex: false }, { uri: '/a/', modifiedGmt: null, noindex: false }], false)
+			page(
+				[
+					null,
+					{ uri: null, modifiedGmt: null, noindex: false },
+					{ uri: '/a/', modifiedGmt: null, noindex: false }
+				],
+				false
+			)
 		)
 
 		expect((await fetchPublishedContent()).map((i) => i.uri)).toEqual(['/a/'])
 	})
 
 	it('stops when the backend reports more pages but no cursor', async () => {
-		graphqlQuery.mockResolvedValue(page([{ uri: '/a/', modifiedGmt: null, noindex: false }], true, null))
+		graphqlQuery.mockResolvedValue(
+			page([{ uri: '/a/', modifiedGmt: null, noindex: false }], true, null)
+		)
 
 		await fetchPublishedContent()
 		expect(graphqlQuery).toHaveBeenCalledTimes(1)

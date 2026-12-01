@@ -13,14 +13,14 @@
 	--color-transparent: transparent;
 	--color-current: currentColor;
 	--color-black: #262625;
-	--color-white: #FFFFFF;
-	--color-white-pure: #FFFFFF;
+	--color-white: #ffffff;
+	--color-white-pure: #ffffff;
 	--color-white-off: #fbf9f2;
 	--color-green: #00a15d;
-	--color-yellow: #F0BF08;
-	--color-blue: #509FB9;
-	--color-red: #F47932;
-	--color-sand: #DEC68C;
+	--color-yellow: #f0bf08;
+	--color-blue: #509fb9;
+	--color-red: #f47932;
+	--color-sand: #dec68c;
 
 	/* Font sizes with line heights */
 	--text-xs: 0.5rem;
@@ -175,7 +175,9 @@
 .block-reveal {
 	opacity: 0;
 	transform: translateY(12px);
-	transition: opacity 0.5s ease, transform 0.5s ease;
+	transition:
+		opacity 0.5s ease,
+		transform 0.5s ease;
 }
 .block-reveal.block-visible {
 	opacity: 1;

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreListAttributes } from '$lib/graphql/generated'
-	import { extractBlockClasses } from '$lib/utilities/block-attributes'
-	import { blockReveal } from '$lib/actions/block-reveal'
-	import BlockRenderer from '$components/BlockRenderer.svelte'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreListAttributes } from '#lib/graphql/generated.ts'
+	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
+	import { blockReveal } from '#lib/actions/block-reveal.ts'
+	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
 		block: EditorBlock

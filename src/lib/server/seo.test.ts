@@ -1,8 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { fallbackSeo, pageSeo } from './seo.ts'
 
-vi.mock('$env/static/public', () => ({ PUBLIC_SITE_URL: 'https://example.com' }))
-
-const { fallbackSeo, pageSeo } = await import('./seo')
+// The mock env sets PUBLIC_SITE_URL = 'https://example.com'
 
 describe('pageSeo', () => {
 	it('moves an absolute backend URL onto the site host', () => {

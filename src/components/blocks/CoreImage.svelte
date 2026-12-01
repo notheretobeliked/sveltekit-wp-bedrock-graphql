@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreImageAttributes } from '$lib/graphql/generated'
-	import { extractBlockClasses } from '$lib/utilities/block-attributes'
-	import { blockReveal } from '$lib/actions/block-reveal'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreImageAttributes } from '#lib/graphql/generated.ts'
+	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
+	import { blockReveal } from '#lib/actions/block-reveal.ts'
 
 	interface Props {
 		block: EditorBlock

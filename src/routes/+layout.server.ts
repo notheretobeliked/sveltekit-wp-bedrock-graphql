@@ -1,7 +1,7 @@
-import PrimaryMenu from '$lib/graphql/query/menu.graphql?raw'
-import type { PrimaryMenuQuery } from '$lib/graphql/generated'
-import { checkResponse, graphqlQuery, reportGraphQLErrors } from '$lib/utilities/graphql'
-import { fallbackSeo, type Seo } from '$lib/server/seo'
+import PrimaryMenu from '#lib/graphql/query/menu.graphql?raw'
+import type { PrimaryMenuQuery } from '#lib/graphql/generated.ts'
+import { checkResponse, graphqlQuery, reportGraphQLErrors } from '#lib/utilities/graphql.ts'
+import { fallbackSeo, type Seo } from '#lib/server/seo.ts'
 import type { LayoutServerLoad } from './$types'
 
 interface MenuItemWithCurrent {
@@ -51,7 +51,9 @@ async function fetchMenu(): Promise<NormalizedMenu> {
 
 	const menu = (json?.data as PrimaryMenuQuery | undefined)?.menus?.nodes?.[0]
 	if (!menu) {
-		console.warn('No menu found in WordPress. Using empty menu fallback. Create a menu in WordPress under Appearance > Menus.')
+		console.warn(
+			'No menu found in WordPress. Using empty menu fallback. Create a menu in WordPress under Appearance > Menus.'
+		)
 	}
 	return menu ?? emptyMenu
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { MediaItem, MediaSize } from '$lib/graphql/generated'
-	import type { ImageSize } from '$lib/types/wp-types'
-	import { findImageSizeData, getSrcSet } from '$lib/utilities/utilities'
+	import type { MediaItem, MediaSize } from '#lib/graphql/generated.ts'
+	import type { ImageSize } from '#lib/types/wp-types.ts'
+	import { findImageSizeData, getSrcSet } from '#lib/utilities/utilities.ts'
 
 	type ImageSizeName = string
 
@@ -26,12 +26,14 @@
 	let sizes = $derived(
 		imageObject?.mediaDetails?.sizes
 			?.filter((size): size is MediaSize => size !== null && typeof size.name === 'string')
-			.map((size): ImageSize => ({
-				sourceUrl: size.sourceUrl ?? '',
-				width: parseInt(size.width ?? '0'),
-				height: parseInt(size.height ?? '0'),
-				name: size.name ?? ''
-			})) ?? []
+			.map(
+				(size): ImageSize => ({
+					sourceUrl: size.sourceUrl ?? '',
+					width: parseInt(size.width ?? '0'),
+					height: parseInt(size.height ?? '0'),
+					name: size.name ?? ''
+				})
+			) ?? []
 	)
 
 	let src = $derived(findImageSizeData('sourceUrl', sizes, imageSize))
@@ -56,22 +58,23 @@
 
 	let srcsetLabels = $derived(determineSizes(imageSize))
 </script>
+
 <div class="relative w-full h-full max-w-none flex justify-center">
-  <img
-    loading={lazy ? 'lazy' : 'eager'}
-    class={`${fit === 'contain' ? 'w-auto' : 'w-full'} h-full object-${fit} ${shadow ? 'drop-shadow-lg' : ''} ${extraClasses}`}
-    {src}
-    alt={altText}
-    {width}
-    {height}
-    srcset={getSrcSet(sizes)}
-    sizes={srcsetLabels}
-  />
-  <img 
-    src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-    class="absolute inset-0 w-full h-full"
-    alt=""
-    {width}
-    {height}
-  />
+	<img
+		loading={lazy ? 'lazy' : 'eager'}
+		class={`${fit === 'contain' ? 'w-auto' : 'w-full'} h-full object-${fit} ${shadow ? 'drop-shadow-lg' : ''} ${extraClasses}`}
+		{src}
+		alt={altText}
+		{width}
+		{height}
+		srcset={getSrcSet(sizes)}
+		sizes={srcsetLabels}
+	/>
+	<img
+		src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+		class="absolute inset-0 w-full h-full"
+		alt=""
+		{width}
+		{height}
+	/>
 </div>

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreQueryPaginationNextAttributes } from '$lib/graphql/generated'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreQueryPaginationNextAttributes } from '#lib/graphql/generated.ts'
 
 	interface Props {
 		block: EditorBlock

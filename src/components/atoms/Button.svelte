@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { classNames } from '$lib/utilities/utilities'
+	import { classNames } from '#lib/utilities/utilities.ts'
 
 	interface Props {
 		label?: string

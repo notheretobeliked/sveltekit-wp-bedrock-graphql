@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import BlockRenderer from '$components/BlockRenderer.svelte'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
 		block: EditorBlock
@@ -20,12 +20,12 @@
 
 	/** Attach resolvedPosts onto the post-template block so it can iterate */
 	let postTemplateWithPosts = $derived(
-		postTemplate ? { ...postTemplate, resolvedPosts } as EditorBlock : undefined
+		postTemplate ? ({ ...postTemplate, resolvedPosts } as EditorBlock) : undefined
 	)
 
 	/** Attach paginationData onto the pagination block */
 	let paginationWithData = $derived(
-		pagination && paginationData ? { ...pagination, paginationData } as EditorBlock : undefined
+		pagination && paginationData ? ({ ...pagination, paginationData } as EditorBlock) : undefined
 	)
 </script>
 

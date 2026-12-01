@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreParagraphAttributes } from '$lib/graphql/generated'
-	import { classNames, textAlignClass } from '$lib/utilities/utilities'
-	import { extractBlockClasses } from '$lib/utilities/block-attributes'
-	import { blockReveal } from '$lib/actions/block-reveal'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreParagraphAttributes } from '#lib/graphql/generated.ts'
+	import { classNames, textAlignClass } from '#lib/utilities/utilities.ts'
+	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
+	import { blockReveal } from '#lib/actions/block-reveal.ts'
 
 	interface Props {
 		block: EditorBlock
@@ -20,18 +20,11 @@
 
 	// Remove WordPress alignment classes since we're converting them
 	let filteredClassName = $derived(
-		className
-			.replace(/has-text-align-(center|right|left|justify)/g, '')
-			.trim()
+		className.replace(/has-text-align-(center|right|left|justify)/g, '').trim()
 	)
 
 	let attrClasses = $derived(
-		classNames(
-			attrs?.fontSize,
-			attrs?.textColor,
-			attrs?.align,
-			attrs?.fontFamily
-		)
+		classNames(attrs?.fontSize, attrs?.textColor, attrs?.align, attrs?.fontFamily)
 	)
 </script>
 

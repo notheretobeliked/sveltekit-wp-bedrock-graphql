@@ -33,10 +33,7 @@ describe('isNotAPage', () => {
 		'/admin',
 		'/مرحبا/عن',
 		'/a/b/c/d/e/f/g/h'
-	])(
-		'keeps %s',
-		(path) => {
-			expect(isNotAPage(path)).toBe(false)
-		}
-	)
+	])('keeps %s', (path) => {
+		expect(isNotAPage(path)).toBe(false)
+	})
 })

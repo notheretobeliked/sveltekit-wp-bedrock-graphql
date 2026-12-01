@@ -1,4 +1,4 @@
-import type { ImageSize } from '$lib/types/wp-types'
+import type { ImageSize } from '#lib/types/wp-types.ts'
 
 export const findImageSizeData = (
 	property: keyof ImageSize,

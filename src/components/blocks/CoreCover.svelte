@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreCoverAttributes } from '$lib/graphql/generated'
-	import BlockRenderer from '$components/BlockRenderer.svelte'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreCoverAttributes } from '#lib/graphql/generated.ts'
+	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
 		block: EditorBlock
@@ -95,11 +95,15 @@
 		return parts.join(' ')
 	})
 
-	let textColorClass = $derived(textColor ? `text-${textColor}` : isDark ? 'text-white' : 'text-black')
+	let textColorClass = $derived(
+		textColor ? `text-${textColor}` : isDark ? 'text-white' : 'text-black'
+	)
 </script>
 
 <div
-	class="core-cover relative flex items-center justify-center bg-cover h-full {textColorClass} {paddingClass} {spacingClasses.gap} {focalPoint ? '' : 'bg-center'}"
+	class="core-cover relative flex items-center justify-center bg-cover h-full {textColorClass} {paddingClass} {spacingClasses.gap} {focalPoint
+		? ''
+		: 'bg-center'}"
 	style={inlineStyle}
 	class:bg-fixed={hasParallax}
 >

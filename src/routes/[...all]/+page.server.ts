@@ -5,7 +5,7 @@
  */
 export const prerender = 'auto'
 
-import { fetchPublishedContent, uriToParam } from '$lib/server/content-index'
+import { fetchPublishedContent, uriToParam } from '#lib/server/content-index.ts'
 import type { EntryGenerator } from './$types'
 
 /**
@@ -15,20 +15,20 @@ import type { EntryGenerator } from './$types'
 export const entries: EntryGenerator = async () =>
 	(await fetchPublishedContent()).map((item) => ({ all: uriToParam(item.uri) }))
 
-import PageContent from '$lib/graphql/query/page.graphql?raw'
+import PageContent from '#lib/graphql/query/page.graphql?raw'
 import {
 	assertGraphQLSucceeded,
 	checkResponse,
 	failRequest,
 	graphqlQuery,
 	reportGraphQLErrors
-} from '$lib/utilities/graphql'
+} from '#lib/utilities/graphql.ts'
 import { error, isHttpError } from '@sveltejs/kit'
 import type { PageServerLoad } from './$types'
-import type { EditorBlock } from '$lib/types/wp-types'
-import { flatListToHierarchical, normalizeAssetUrlsInObject } from '$lib/server/utilities'
-import { isNotAPage } from '$lib/server/not-a-page'
-import { pageSeo } from '$lib/server/seo'
+import type { EditorBlock } from '#lib/types/wp-types.ts'
+import { flatListToHierarchical, normalizeAssetUrlsInObject } from '#lib/server/utilities.ts'
+import { isNotAPage } from '#lib/server/not-a-page.ts'
+import { pageSeo } from '#lib/server/seo.ts'
 
 export const load: PageServerLoad = async function load({ params, url, fetch }) {
 	const uri = `/${params.all || ''}`.replace(/\/+/g, '/') // Normalize multiple slashes
@@ -73,7 +73,9 @@ export const load: PageServerLoad = async function load({ params, url, fetch }) 
 			postTitle: node.title as string | undefined,
 			postDate: node.date as string | undefined,
 			postUri: uri,
-			postFeaturedImage: (rawFeaturedImage?.node ?? rawFeaturedImage) as Record<string, unknown> | undefined,
+			postFeaturedImage: (rawFeaturedImage?.node ?? rawFeaturedImage) as
+				| Record<string, unknown>
+				| undefined
 		}
 
 		function attachPostContext(blocks: EditorBlock[]): void {

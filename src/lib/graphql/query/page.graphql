@@ -155,7 +155,7 @@ fragment CommonBlockFields on EditorBlock {
 	}
 	... on CoreAccordionItem {
 		attributes {
-		openByDefault
+			openByDefault
 		}
 	}
 	... on CoreAccordionHeading {

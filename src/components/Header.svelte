@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Hamburger } from 'svelte-hamburgers'
-	import { page } from '$app/stores'
+	import { page } from '$app/state'
 
 	interface MenuItem {
 		label?: string | null
@@ -9,25 +9,26 @@
 	}
 
 	interface Props {
-		menuItems?: MenuItem[],
+		menuItems?: MenuItem[]
 		siteTitle: string
 	}
 
-	let { menuItems = [], siteTitle = "My website" }: Props = $props()
+	let { menuItems = [], siteTitle = 'My website' }: Props = $props()
 
 	// Normalize paths by removing trailing slashes (except for root)
 	const normalizePath = (path: string) => {
 		if (path === '/') return path
+
 		return path.endsWith('/') ? path.slice(0, -1) : path
 	}
 
 	const isCurrent = (itemUri: string | null | undefined) => {
 		if (!itemUri) return false
-		return normalizePath($page.url.pathname) === normalizePath(itemUri)
+
+		return normalizePath(page.url.pathname) === normalizePath(itemUri)
 	}
 
 	let showToast = $state(false)
-
 	let open: boolean = $state(false)
 
 	async function handleShare() {
@@ -78,13 +79,13 @@
 						stroke="black"
 						stroke-linecap="round"
 						stroke-width="0.75"
-					/>
+					></path>
 					<path
 						d="M10 2V14M10 2L13.5 5M10 2L6.5 5"
 						stroke="black"
 						stroke-linecap="round"
 						stroke-width="0.75"
-					/>
+					></path>
 				</svg>
 			</button>
 
@@ -101,17 +102,18 @@
 		<div
 			class="flex flew-row gap-4 lg:gap-0 lg:grid lg:grid-cols-3 items-center h-full px-4 w-full max-w-screen-xl mx-auto text-black"
 		>
-			<h1
-				class="text-base whitespace-nowrap text-black text-center">
+			<h1 class="text-base whitespace-nowrap text-black text-center">
 				<a href="/">{siteTitle}</a>
 			</h1>
-
 		</div>
 		<div class="" style="--padding:0">
 			<Hamburger bind:open ariaLabel="Toggle navigation menu" />
 		</div>
 	</div>
-	<nav aria-label="Main navigation" class="w-full flex px-4 pt-4 justify-between items-center h-12 md:h-24">
+	<nav
+		aria-label="Main navigation"
+		class="w-full flex px-4 pt-4 justify-between items-center h-12 md:h-24"
+	>
 		<ul
 			class="fixed w-full items-center h-screen inset-0 z-30 bg-white-off justify-center flex-col gap-6 text-black list-none {open
 				? 'flex flex-col'
@@ -121,12 +123,12 @@
 				<li>
 					<a
 						href={item.uri}
-						class="text-lg hover:underline focus-visible:underline {isCurrent(item.uri) ? 'font-bold' : ''}"
+						class="text-lg hover:underline focus-visible:underline {isCurrent(item.uri)
+							? 'font-bold'
+							: ''}"
 						aria-current={isCurrent(item.uri) ? 'page' : undefined}
-						onclick={() => (open = false)}
+						onclick={() => (open = false)}>{item.label}</a
 					>
-						{item.label}
-					</a>
 				</li>
 			{/each}
 		</ul>

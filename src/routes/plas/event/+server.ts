@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types'
-import { passThrough } from '$lib/server/plausible'
+import { passThrough } from '#lib/server/plausible.ts'
 
 // Forward Plausible events through our origin.
 export const POST: RequestHandler = async ({ request, fetch, getClientAddress }) => {

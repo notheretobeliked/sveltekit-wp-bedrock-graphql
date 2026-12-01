@@ -1,7 +1,6 @@
 <script lang="ts">
-	import BlockRenderer from '$components/BlockRenderer.svelte'
+	import BlockRenderer from '#components/BlockRenderer.svelte'
 	import type { PageData } from './$types'
-	
 
 	interface Props {
 		data: PageData

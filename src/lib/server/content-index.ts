@@ -1,5 +1,5 @@
-import SitemapQuery from '$lib/graphql/query/sitemap.graphql?raw'
-import { assertGraphQLSucceeded, checkResponse, graphqlQuery } from '$lib/utilities/graphql'
+import SitemapQuery from '#lib/graphql/query/sitemap.graphql?raw'
+import { assertGraphQLSucceeded, checkResponse, graphqlQuery } from '#lib/utilities/graphql.ts'
 
 export interface IndexedContent {
 	uri: string

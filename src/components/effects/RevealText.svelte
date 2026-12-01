@@ -22,7 +22,8 @@
 
 	let root: HTMLDivElement | undefined = $state()
 
-	const SKIP_SELECTORS = 'button, .wp-block-button__link, [data-section-reveal-skip], a.wp-element-button'
+	const SKIP_SELECTORS =
+		'button, .wp-block-button__link, [data-section-reveal-skip], a.wp-element-button'
 
 	function splitTextNodes(el: HTMLElement) {
 		const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
@@ -73,9 +74,9 @@
 
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			root.classList.add('section-reveal-active')
-			root.querySelectorAll<HTMLSpanElement>('[data-section-word]').forEach((w) =>
-				w.classList.add('section-word-visible')
-			)
+			root
+				.querySelectorAll<HTMLSpanElement>('[data-section-word]')
+				.forEach((w) => w.classList.add('section-word-visible'))
 			return
 		}
 
@@ -94,9 +95,7 @@
 		}
 
 		// scroll-locked
-		const words = Array.from(
-			root.querySelectorAll<HTMLSpanElement>('[data-section-word]')
-		)
+		const words = Array.from(root.querySelectorAll<HTMLSpanElement>('[data-section-word]'))
 		let frame = 0
 
 		const update = () => {
@@ -157,24 +156,22 @@
 	}
 
 	/* once-on-enter: stagger via per-word transition-delay; visibility toggled via wrapper class */
-	:global(
-			.section-reveal-text[data-section-trigger='once-on-enter'] [data-section-word]
-		) {
+	:global(.section-reveal-text[data-section-trigger='once-on-enter'] [data-section-word]) {
 		transition-delay: calc(var(--i, 0) * var(--section-stagger, 60ms));
 	}
 	:global(
-			.section-reveal-text[data-section-trigger='once-on-enter'].section-reveal-active
-				[data-section-word]
-		) {
+		.section-reveal-text[data-section-trigger='once-on-enter'].section-reveal-active
+			[data-section-word]
+	) {
 		opacity: 1;
 		transform: translateY(0);
 	}
 
 	/* scroll-locked: per-word visibility toggled by JS as scroll advances */
 	:global(
-			.section-reveal-text[data-section-trigger='scroll-locked']
-				[data-section-word].section-word-visible
-		) {
+		.section-reveal-text[data-section-trigger='scroll-locked']
+			[data-section-word].section-word-visible
+	) {
 		opacity: 1;
 		transform: translateY(0);
 	}
@@ -184,11 +181,11 @@
 		transform: translateX(-0.75em);
 	}
 	:global(
-			.section-reveal-text[data-section-direction='from-left'][data-section-trigger='once-on-enter'].section-reveal-active
-				[data-section-word],
-			.section-reveal-text[data-section-direction='from-left'][data-section-trigger='scroll-locked']
-				[data-section-word].section-word-visible
-		) {
+		.section-reveal-text[data-section-direction='from-left'][data-section-trigger='once-on-enter'].section-reveal-active
+			[data-section-word],
+		.section-reveal-text[data-section-direction='from-left'][data-section-trigger='scroll-locked']
+			[data-section-word].section-word-visible
+	) {
 		transform: translateX(0);
 	}
 

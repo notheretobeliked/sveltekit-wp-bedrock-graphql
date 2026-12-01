@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/state';
+	import { page } from '$app/state'
 </script>
 
 <div class="mt-40 min-h-[calc(100vh-60vw)] max-w-screen-lg mx-auto px-4">

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
 
 	interface Props {
 		block: EditorBlock

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreColumnAttributes } from '$lib/graphql/generated'
-	import BlockRenderer from '$components/BlockRenderer.svelte'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreColumnAttributes } from '#lib/graphql/generated.ts'
+	import BlockRenderer from '#components/BlockRenderer.svelte'
 
 	interface Props {
 		block: EditorBlock

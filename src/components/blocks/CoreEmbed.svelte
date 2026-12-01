@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { EditorBlock } from '$lib/types/wp-types'
-	import type { CoreEmbedAttributes } from '$lib/graphql/generated'
+	import type { EditorBlock } from '#lib/types/wp-types.ts'
+	import type { CoreEmbedAttributes } from '#lib/graphql/generated.ts'
 	import { onMount } from 'svelte'
 
 	interface Props {
@@ -66,7 +66,9 @@
 	// Handle Flourish embed initialization
 	onMount(() => {
 		if (isFlourishEmbed && flourishContainer) {
-			if (!document.querySelector('script[src="https://public.flourish.studio/resources/embed.js"]')) {
+			if (
+				!document.querySelector('script[src="https://public.flourish.studio/resources/embed.js"]')
+			) {
 				const script = document.createElement('script')
 				script.src = 'https://public.flourish.studio/resources/embed.js'
 				script.async = true
@@ -80,7 +82,9 @@
 	<div bind:this={flourishContainer} class="w-full {alignClass}">{@html rawUrl}</div>
 {:else if embedUrl !== ''}
 	<div
-		class="relative w-full {alignClass} {embedUrl.includes('soundcloud.com') ? 'h-[166px]' : 'pt-[56.25%]'}"
+		class="relative w-full {alignClass} {embedUrl.includes('soundcloud.com')
+			? 'h-[166px]'
+			: 'pt-[56.25%]'}"
 	>
 		<iframe
 			class="absolute left-0 top-0 h-full w-full"

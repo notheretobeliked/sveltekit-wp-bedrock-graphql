@@ -1,10 +1,6 @@
-import { building } from '$app/environment'
-import * as privateEnv from '$env/static/private'
+import { building } from '$app/env'
+import { GRAPHQL_ENDPOINT, GRAPHQL_SECRET } from '$app/env/private'
 import { error } from '@sveltejs/kit'
-
-const { GRAPHQL_ENDPOINT } = privateEnv
-// Optional in development; the backend requires it everywhere else.
-const GRAPHQL_SECRET = (privateEnv as Record<string, string | undefined>).GRAPHQL_SECRET
 
 /**
  * Throws an HTTP error whose detail is only shown where it is safe to.
@@ -39,7 +35,6 @@ interface GraphQLError {
 	message?: string
 	path?: (string | number)[]
 }
-
 interface GraphQLResponse {
 	data?: unknown
 	errors?: GraphQLError[]
