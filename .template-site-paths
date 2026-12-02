@@ -17,6 +17,7 @@ src/routes/api/**
 .env.example
 README.md
 e2e/**
+vercel.json
 
 # Shared by nature: a site adds dependencies, the template updates versions.
 # Expect to resolve these by hand now and then.
