@@ -51,8 +51,8 @@ describe('fontSizeTokens', () => {
 describe('fontSizeRules', () => {
 	const css = fontSizeRules(theme)
 
-	it('writes one rule per size, in the utilities layer', () => {
-		expect(css).toContain('@layer utilities {')
+	it('writes one rule per size, outside any layer', () => {
+		expect(css).not.toContain('@layer')
 		expect(css.match(/\.has-[\w-]+-font-size \{/g)).toEqual([
 			'.has-sm-font-size {',
 			'.has-2-xl-font-size {',

@@ -76,6 +76,10 @@ export function fontSizeTokens(themeCss) {
  *   editor WordPress draws a size with `font-size: var(--wp--preset--font-size--…)
  *   !important`; that declaration now resolves to the same value.
  *
+ * The rules are not in a layer. A size an editor chose beats the block's default
+ * type (typography.css, utility classes) on the site, and in the editor it beats
+ * WordPress's own resets, such as the line height of a button.
+ *
  * @param {string} themeCss
  * @returns {string}
  */
@@ -95,7 +99,7 @@ export function fontSizeRules(themeCss) {
 		if (token.fontWeight) {
 			lines.push(`font-weight: var(--tw-font-weight, var(--text-${token.name}--font-weight));`)
 		}
-		return `\t.has-${slug}-font-size {\n${lines.map((line) => `\t\t${line}`).join('\n')}\n\t}`
+		return `.has-${slug}-font-size {\n${lines.map((line) => `\t${line}`).join('\n')}\n}`
 	})
 
 	if (!rules.length) return ''
@@ -103,7 +107,7 @@ export function fontSizeRules(themeCss) {
 	return [
 		'@property --block-font-size {\n\tsyntax: "*";\n\tinherits: false;\n}',
 		'@property --block-line-height {\n\tsyntax: "*";\n\tinherits: false;\n}',
-		`@layer utilities {\n${rules.join('\n')}\n}`
+		...rules
 	].join('\n')
 }
 
