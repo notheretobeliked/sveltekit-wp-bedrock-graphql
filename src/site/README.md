@@ -15,6 +15,7 @@ template-owned file the site has changed anyway.
 | `theme.css`                      | Design tokens: colors, fonts, sizes, breakpoints, the two content widths, the default gap between columns and between buttons.                |
 | `fonts.css`                      | Web fonts.                                                                                                                                    |
 | `typography.css`                 | Base styles for text blocks, and how font sizes step between breakpoints. See "Styling content" in the main README.                           |
+| `buttons.css`                    | The button block: its default look, colours and styles.                                                                                       |
 | `site.css`                       | Any other site styles, and the color safelist.                                                                                                |
 | `Header.svelte`, `Footer.svelte` | Site chrome.                                                                                                                                  |
 | `Head.svelte`                    | Favicons, manifest and other non-SEO head tags.                                                                                               |
@@ -23,13 +24,13 @@ template-owned file the site has changed anyway.
 
 ## Shared with the backend
 
-`theme.css`, `fonts.css` and `typography.css` are the same three files as
-`resources/css/site/` in the backend theme, where they style the block editor
-and generate its color palette and content widths. Edit them in one repo and
-copy them to the other:
+`theme.css`, `fonts.css`, `typography.css` and `buttons.css` are the same four
+files as `resources/css/site/` in the backend theme, where they style the block
+editor and generate its color palette, font sizes, content widths and default
+gaps. Edit them in one repo and copy them to the other:
 
 ```
-cp src/site/{theme,fonts,typography}.css ../backend/web/app/themes/sage-headless/resources/css/site/
+cp src/site/{theme,fonts,typography,buttons}.css ../backend/web/app/themes/sage-headless/resources/css/site/
 ```
 
 ## Adding a block

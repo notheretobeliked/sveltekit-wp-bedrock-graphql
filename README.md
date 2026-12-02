@@ -93,6 +93,8 @@ src/
     fragments.graphql       # GraphQL fields for the site's blocks and content types
     server.ts               # Block resolvers, extendPage, extendLayout
     theme.css               # Design tokens, shared with the backend theme
+    typography.css          # Text blocks and font sizes, shared too
+    buttons.css             # The button block, shared too
     Header.svelte, Footer.svelte, Head.svelte, PageBody.svelte, ErrorPage.svelte
   routes/
     +layout.svelte          # Root layout (site chrome, SEO meta)
@@ -179,7 +181,7 @@ See `src/site/blocks/README.md`.
 
 ## Styling content, on the site and in the editor at once
 
-`src/site/theme.css`, `fonts.css` and `typography.css` are shared with the
+`src/site/theme.css`, `fonts.css`, `typography.css` and `buttons.css` are shared with the
 backend theme (`resources/css/site/`, byte-identical), so the block editor draws
 content the way the site does.
 
@@ -217,6 +219,13 @@ That is all it takes in the editor too. WordPress draws a size there with an
 generated rule points that property at the same value, so yours wins without
 `!important`. WordPress separates digits from letters in the class name: the
 `2xl` size is `has-2-xl-font-size`.
+
+**Buttons** render with WordPress's markup, `.wp-block-button >
+.wp-block-button__link`, and are styled in `src/site/buttons.css`, the fourth
+shared file. A style an editor picks is an `is-style-*` class on
+`.wp-block-button`. The link has `has-background` / `has-text-color` only when
+an editor chose a colour, so the default colours go on
+`.wp-block-button__link:not(.has-background)` and never fight a chosen one.
 
 **Default gaps.** `--columns-gap` and `--buttons-gap` in `theme.css` are the gap
 of a Columns or Buttons block that has none of its own. A gap an editor sets on

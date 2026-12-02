@@ -6,6 +6,7 @@
 @import 'tailwindcss';
 @import './site/theme.css';
 @import './site/typography.css';
+@import './site/buttons.css';
 @import './template.css';
 /* The site's own styles come last so they can override anything above. */
 @import './site/site.css';
