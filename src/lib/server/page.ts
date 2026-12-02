@@ -86,6 +86,15 @@ export async function buildPage(node: ContentNode, context: PageContext) {
 	})
 	if (mainImage) mainImage.priorityImage = true
 
+	// Whether the content draws its own title. Titles inside a query loop are
+	// other posts' titles, so the search doesn't go into one.
+	const hasTitleBlock = (blocks: EditorBlock[]): boolean =>
+		blocks.some(
+			(block) =>
+				block.name === 'core/post-title' ||
+				(block.name !== 'core/query' && hasTitleBlock(block.children ?? []))
+		)
+
 	const pending: Promise<void>[] = []
 	walk(editorBlocks, (block) => {
 		const resolve = block.name ? blockResolvers[block.name] : undefined
@@ -98,6 +107,12 @@ export async function buildPage(node: ContentNode, context: PageContext) {
 		node: content,
 		uri: context.uri,
 		editorBlocks,
+		/**
+		 * True when the content has a post title block, which then draws the title.
+		 * A site that draws titles itself (in PageBody) checks this first, so a
+		 * title never shows twice.
+		 */
+		hasTitleBlock: hasTitleBlock(editorBlocks),
 		seo: pageSeo(node.seo, context.uri),
 		noindex: node.noindex === true
 	}

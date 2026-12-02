@@ -36,8 +36,10 @@ fragment CommonBlockFields on EditorBlock {
 			fontFamily
 			fontSize
 			textColor
+			backgroundColor
 			level
 			align
+			style
 		}
 	}
 	... on CoreEmbed {

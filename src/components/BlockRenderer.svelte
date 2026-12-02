@@ -102,6 +102,7 @@
 		CoreImage: { prose: true },
 		CoreList: { prose: true },
 		CoreListItem: { prose: true },
+		CorePostTitle: { prose: true },
 		CoreQuote: { prose: true }
 	}
 

@@ -231,6 +231,28 @@ an editor chose a colour, so the default colours go on
 of a Columns or Buttons block that has none of its own. A gap an editor sets on
 the block wins.
 
+## Post titles
+
+A page is exactly its blocks, so a title shows where the content has a post
+title block (`core/post-title`). It renders as a plain heading
+(`.wp-block-post-title`) with the site's heading styles, and an editor moves and
+styles it like any other block.
+
+The backend starts every new post with one (every public post type except
+pages), locked against removal, and `wp headless add-post-titles` adds it to
+existing posts that lack it (try `--dry-run` first). Content without the block
+gets no title from the template, the same as before, so nothing changes for a
+site until its content has the block.
+
+A site that draws titles itself in `src/site/PageBody.svelte` checks
+`page.hasTitleBlock` first, so a title never shows twice:
+
+```svelte
+{#if !page.hasTitleBlock && 'title' in page.node}
+	<h1 class="wp-block-post-title">{page.node.title}</h1>
+{/if}
+```
+
 ## Checking the editor against the site
 
 `pnpm compare:editor <path>` opens a page in the WordPress block editor and on

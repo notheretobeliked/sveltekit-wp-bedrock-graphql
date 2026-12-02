@@ -1,44 +1,46 @@
 <script lang="ts">
 	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import { classNames, textAlignClass } from '#lib/utilities/utilities.ts'
+	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
+	import { blockReveal } from '#lib/actions/block-reveal.ts'
 
 	interface Props {
 		block: BlockOf<'CorePostTitle'>
+		animation?: { delay?: string }
 	}
 
-	let { block }: Props = $props()
+	let { block, animation }: Props = $props()
 	let attrs = $derived(block.attributes)
+	let bc = $derived(extractBlockClasses(block.attributes))
 
-	let level = $derived(attrs?.level ?? 1)
-	let fontSize = $derived(attrs?.fontSize ?? '')
-	let textColor = $derived(attrs?.textColor ?? '')
-	let fontFamily = $derived(attrs?.fontFamily ?? '')
-	let className = $derived(attrs?.className ?? '')
+	let level = $derived(Math.min(6, Math.max(1, Math.round(attrs?.level ?? 1))))
 	let title = $derived(block.postTitle ?? '')
 
-	// wp-block-post-title is the class the block has in the editor.
+	// A heading like any other: it renders bare, with the class the block has in
+	// the editor, and takes its spacing and type from the site's heading styles
+	// (typography.css) unless an editor set its own on the block.
 	let classes = $derived(
 		[
 			'wp-block-post-title',
-			classNames(fontSize, textColor, null, fontFamily),
-			textAlignClass(attrs?.textAlign, className),
-			className
+			classNames(attrs?.fontSize, attrs?.textColor, null, attrs?.fontFamily),
+			textAlignClass(attrs?.textAlign, attrs?.className),
+			attrs?.className,
+			bc.spacingClasses,
+			bc.bgClasses,
+			bc.alignClasses
 		]
 			.filter(Boolean)
 			.join(' ')
 	)
 </script>
 
-{#if level === 1}
-	<h1 class="mb-0 {classes}">{@html title}</h1>
-{:else if level === 2}
-	<h2 class="mb-0 {classes}">{@html title}</h2>
-{:else if level === 3}
-	<h3 class="mb-0 {classes}">{@html title}</h3>
-{:else if level === 4}
-	<h4 class="mb-0 {classes}">{@html title}</h4>
-{:else if level === 5}
-	<h5 class="mb-0 {classes}">{@html title}</h5>
-{:else if level === 6}
-	<h6 class="mb-0 {classes}">{@html title}</h6>
+{#if title}
+	<svelte:element
+		this={`h${level}`}
+		class={classes}
+		style:border-radius={bc.borderRadius}
+		use:blockReveal={animation}
+	>
+		{@html title}
+	</svelte:element>
 {/if}

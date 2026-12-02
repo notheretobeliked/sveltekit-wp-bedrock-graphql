@@ -63,6 +63,11 @@
 		@apply w-full max-w-content mx-auto;
 	}
 
+	/* In a query loop a post's title sits tight against what follows it. */
+	.post-item .wp-block-post-title {
+		@apply mb-0;
+	}
+
 	/* Default gaps. A block with no gap of its own takes the site's token
 	   (src/site/theme.css), which is also the editor's default; a gap an editor
 	   sets on the block arrives as a gap-* utility or an inline style and wins. */
