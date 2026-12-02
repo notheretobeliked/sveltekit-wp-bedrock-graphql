@@ -15,6 +15,7 @@
 
 	let content = $derived(attrs?.content ?? '')
 	let level = $derived(attrs?.level ?? 2)
+	let tag = $derived(`h${Math.min(6, Math.max(1, Math.round(level)))}`)
 	let customClassName = $derived(attrs?.className ?? '')
 	let alignClass = $derived(textAlignClass(attrs?.textAlign, attrs?.cssClassName, customClassName))
 
@@ -30,28 +31,14 @@
 	)
 </script>
 
-{#if level === 1}
-	<h1 class={allClasses} style:border-radius={bc.borderRadius} use:blockReveal={animation}>
+<!-- A heading left empty in the editor draws nothing, like an empty paragraph. -->
+{#if content}
+	<svelte:element
+		this={tag}
+		class={allClasses}
+		style:border-radius={bc.borderRadius}
+		use:blockReveal={animation}
+	>
 		{@html content}
-	</h1>
-{:else if level === 2}
-	<h2 class={allClasses} style:border-radius={bc.borderRadius} use:blockReveal={animation}>
-		{@html content}
-	</h2>
-{:else if level === 3}
-	<h3 class={allClasses} style:border-radius={bc.borderRadius} use:blockReveal={animation}>
-		{@html content}
-	</h3>
-{:else if level === 4}
-	<h4 class={allClasses} style:border-radius={bc.borderRadius} use:blockReveal={animation}>
-		{@html content}
-	</h4>
-{:else if level === 5}
-	<h5 class={allClasses} style:border-radius={bc.borderRadius} use:blockReveal={animation}>
-		{@html content}
-	</h5>
-{:else}
-	<h6 class={allClasses} style:border-radius={bc.borderRadius} use:blockReveal={animation}>
-		{@html content}
-	</h6>
+	</svelte:element>
 {/if}
