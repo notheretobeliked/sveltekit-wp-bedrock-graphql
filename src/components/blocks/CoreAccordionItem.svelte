@@ -41,7 +41,10 @@
 
 <!-- A heading, so the site's heading styles apply as they do in the editor. -->
 <!-- Closed, the heading's own margin goes: nothing follows it inside the item. -->
-<svelte:element this={`h${level}`} class="{typographyClasses} {isOpen ? '' : 'mb-0'}">
+<svelte:element
+	this={`h${level}`}
+	class="wp-block-accordion-heading {typographyClasses} {isOpen ? '' : 'mb-0'}"
+>
 	<button
 		type="button"
 		onclick={() => (isOpen = !isOpen)}

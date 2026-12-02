@@ -42,7 +42,7 @@
 	})
 </script>
 
-<figure class={`w-full ${alignClass} ${customClasses}`}>
+<figure class={`wp-block-video w-full ${alignClass} ${customClasses}`}>
 	{#if src}
 		<video
 			{src}

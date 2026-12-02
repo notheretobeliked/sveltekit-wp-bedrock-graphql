@@ -23,7 +23,7 @@
 {#if posts.length > 0}
 	<ul class="m-0 list-none p-0 [&>li:last-child]:mb-0 {attrs?.className ?? ''}">
 		{#each posts as post}
-			<li class="flex items-start gap-4">
+			<li class="mb-1 flex items-start gap-4">
 				{#if showImage && post.featuredImage}
 					<a href={post.uri} class="shrink-0 border-none" tabindex="-1" aria-hidden="true">
 						<!-- Decorative: the post's title is the link beside it. -->

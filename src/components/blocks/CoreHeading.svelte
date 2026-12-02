@@ -26,8 +26,21 @@
 
 	let attrClasses = $derived(classNames(attrs?.fontSize, attrs?.textColor, null, attrs?.fontFamily))
 
+	// wp-block-heading is the class the block has in the editor, so one rule in
+	// the shared typography.css styles it there and here.
 	let allClasses = $derived(
-		`${attrClasses} ${alignClass} ${filteredClassName} ${bc.spacingClasses} ${bc.bgClasses} ${bc.textColorClasses} ${bc.alignClasses}`
+		[
+			'wp-block-heading',
+			attrClasses,
+			alignClass,
+			filteredClassName,
+			bc.spacingClasses,
+			bc.bgClasses,
+			bc.textColorClasses,
+			bc.alignClasses
+		]
+			.filter(Boolean)
+			.join(' ')
 	)
 </script>
 

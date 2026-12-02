@@ -15,7 +15,7 @@
 </script>
 
 {#if content}
-	<li class={attrClasses}>
+	<li class="wp-block-list-item {attrClasses}">
 		{@html content}
 	</li>
 {/if}

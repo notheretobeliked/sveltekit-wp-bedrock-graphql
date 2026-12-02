@@ -119,7 +119,7 @@
 
 {#if image}
 	<figure
-		class="{alignClass} {bc.spacingClasses} {bc.bgClasses} {bc.textColorClasses} relative @container"
+		class="wp-block-image {alignClass} {bc.spacingClasses} {bc.bgClasses} {bc.textColorClasses} relative @container"
 		use:blockReveal={animation}
 	>
 		{#if href}

@@ -25,14 +25,27 @@
 	let attrClasses = $derived(
 		classNames(attrs?.fontSize, attrs?.textColor, attrs?.align, attrs?.fontFamily)
 	)
+
+	// wp-block-paragraph is the class the block has in the editor, so one rule in
+	// the shared typography.css styles it there and here.
+	let classes = $derived(
+		[
+			'wp-block-paragraph',
+			attrClasses,
+			alignClass,
+			filteredClassName,
+			bc.spacingClasses,
+			bc.bgClasses,
+			bc.textColorClasses,
+			bc.alignClasses
+		]
+			.filter(Boolean)
+			.join(' ')
+	)
 </script>
 
 {#if content}
-	<p
-		class="{attrClasses} {alignClass} {filteredClassName} {bc.spacingClasses} {bc.bgClasses} {bc.textColorClasses} {bc.alignClasses}"
-		style:border-radius={bc.borderRadius}
-		use:blockReveal={animation}
-	>
+	<p class={classes} style:border-radius={bc.borderRadius} use:blockReveal={animation}>
 		{@html content}
 	</p>
 {/if}

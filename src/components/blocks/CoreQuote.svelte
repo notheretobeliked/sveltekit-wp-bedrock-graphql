@@ -23,7 +23,7 @@
 </script>
 
 <blockquote
-	class="{attrClasses} {customClasses} {bc.spacingClasses} {bc.bgClasses} {bc.textColorClasses}"
+	class="wp-block-quote {attrClasses} {customClasses} {bc.spacingClasses} {bc.bgClasses} {bc.textColorClasses}"
 	style:border-radius={bc.borderRadius}
 	use:blockReveal={animation}
 >
@@ -31,7 +31,7 @@
 		<BlockRenderer block={childBlock} forceFull />
 	{/each}
 	{#if citation}
-		<cite>
+		<cite class="wp-block-quote__citation">
 			{@html citation}
 		</cite>
 	{/if}

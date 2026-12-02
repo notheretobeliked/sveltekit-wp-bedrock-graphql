@@ -16,8 +16,10 @@
 	let className = $derived(attrs?.className ?? '')
 	let title = $derived(block.postTitle ?? '')
 
+	// wp-block-post-title is the class the block has in the editor.
 	let classes = $derived(
 		[
+			'wp-block-post-title',
 			classNames(fontSize, textColor, null, fontFamily),
 			textAlignClass(attrs?.textAlign, className),
 			className
