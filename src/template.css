@@ -14,46 +14,95 @@
 	@apply h-full p-0;
 }
 
-/* Content width is owned here, on the page container, rather than per block.
-   Every top-level block (wrapper divs and bare prose alike) is capped at the
-   content width and centered, unless it opts into a wider/full bucket via
-   alignwide/alignfull. This keeps wrapped and unwrapped blocks consistent.
-   The width is the site's --container-content token (src/site/theme.css), the
-   same value the block editor uses, so the editor and the live site agree. */
-.page-main > *:not(.alignfull):not(.alignwide) {
-	@apply max-w-content mx-auto;
-}
+/*
+ * Everything in the layer below is a default a site may change. The rules sit
+ * in Tailwind's components layer, so any rule in src/site/site.css wins without
+ * `!important`, and so does a utility class or a spacing an editor set on the
+ * block. Rules that must hold whatever a site does (the cover wrapper above,
+ * the reveal animation, the energy selector) stay outside it.
+ */
+@layer components {
+	/* Content width is owned here, on the page container, rather than per block.
+	   Every top-level block (wrapper divs and bare prose alike) is capped at the
+	   content width and centered, unless it opts into a wider/full bucket via
+	   alignwide/alignfull. This keeps wrapped and unwrapped blocks consistent.
+	   The width is the site's --container-content token (src/site/theme.css), the
+	   same value the block editor uses, so the editor and the live site agree. */
+	.page-main > *:not(.alignfull):not(.alignwide) {
+		@apply max-w-content mx-auto;
+	}
 
-/* Bare prose elements (paragraphs, headings, lists, quotes) render without a
-   wrapper, so as flex children the rule above's mx-auto would collapse them to
-   content width and centre them. Give them full width. Figures/images and
-   wrapper divs are intentionally excluded — they keep their own width. */
-.page-main > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote) {
-	@apply w-full;
-}
+	/* Bare prose elements (paragraphs, headings, lists, quotes) render without a
+	   wrapper, so as flex children the rule above's mx-auto would collapse them to
+	   content width and centre them. Give them full width. Figures/images and
+	   wrapper divs are intentionally excluded — they keep their own width. */
+	.page-main > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote) {
+		@apply w-full;
+	}
 
-/* Layout utilities — wide blocks carry `.alignwide`; this is their cap: the
-   site's --container-wide token, the editor's wide width. */
-.alignwide {
-	@apply max-w-wide mx-auto;
-}
+	/* Layout utilities — wide blocks carry `.alignwide`; this is their cap: the
+	   site's --container-wide token, the editor's wide width. */
+	.alignwide {
+		@apply max-w-wide mx-auto;
+	}
 
-/* Structural block spacing. BlockRenderer wraps every non-prose block in
-   .block-wrapper, which gets the larger gap; prose elements render bare and
-   carry their own margins (site/typography.css). */
-.page-main > .block-wrapper {
-	@apply mb-8;
-}
-.page-main > *:last-child {
-	@apply mb-0;
-}
+	/* Structural block spacing. BlockRenderer wraps every non-prose block in
+	   .block-wrapper, which gets the larger gap; prose elements render bare and
+	   carry their own margins (site/typography.css). */
+	.page-main > .block-wrapper {
+		@apply mb-8;
+	}
+	.page-main > *:last-child {
+		@apply mb-0;
+	}
 
-/* Mirror WP's is-layout-constrained behaviour for groups with the "Inner
-   blocks use content width" toggle (CoreGroup adds .section-group-constrained).
-   Children are capped to the site content width; alignfull/alignwide opt out.
-   !important because the wrapper also sets a max-width via utilities. */
-.section-group-constrained > *:not(.alignfull):not(.alignwide) {
-	@apply !w-full !max-w-content !mx-auto;
+	/* Mirror WP's is-layout-constrained behaviour for groups with the "Inner
+	   blocks use content width" toggle (CoreGroup adds .section-group-constrained).
+	   Children are capped to the site content width; alignfull/alignwide opt out. */
+	.section-group-constrained > *:not(.alignfull):not(.alignwide) {
+		@apply w-full max-w-content mx-auto;
+	}
+
+	/* All core-group wrappers are positioned so they share the same paint phase
+	   as sticky siblings. Without this, a sticky (positioned) sibling paints OVER
+	   non-sticky (static) later siblings even though they come later in DOM
+	   order, making non-sticky group backgrounds invisible under a sticky
+	   predecessor. */
+	.core-group {
+		position: relative;
+	}
+
+	/* Sticky-stack behaviour: when a group's inner div has
+	   data-section-behavior=stick, its BlockRenderer wrapper (the parent in the
+	   DOM) sticks. The wrapper sits as a sibling within the page, which is the
+	   correct containing block for the stack effect (the inner div is too short to
+	   stick within). No explicit z-index: later siblings cover earlier ones. */
+	.core-group:has(> [data-section-behavior='stick']) {
+		position: sticky;
+		top: 0;
+	}
+
+	/* Footnotes */
+	.footnotes {
+		@apply border-t border-black mt-9 py-3;
+	}
+
+	.footnotes ol {
+		@apply list-none pl-0;
+	}
+
+	.footnotes li {
+		@apply text-sm;
+	}
+
+	.footnotes li::before {
+		content: counter(list-item) '— ';
+	}
+
+	/* What Image.svelte shows in place of an image when images are off. */
+	.image-placeholder {
+		@apply flex w-full items-center justify-center border border-current p-2 text-center text-sm opacity-60;
+	}
 }
 
 /* Block-reveal animation */
@@ -76,23 +125,6 @@
 	}
 }
 
-/* Footnotes */
-.footnotes {
-	@apply border-t border-black mt-9 py-3;
-}
-
-.footnotes ol {
-	@apply list-none pl-0;
-}
-
-.footnotes li {
-	@apply text-sm;
-}
-
-.footnotes li::before {
-	content: counter(list-item) '— ';
-}
-
 /* The visitor's energy setting (components/EnergySelector.svelte). The script
    in app.html puts it on <html> before the page paints, so these apply at once
    even on a prebuilt page. */
@@ -101,9 +133,4 @@ html[data-images='none'] img[data-image] {
 }
 html[data-images-mono] img[data-image] {
 	filter: grayscale(1);
-}
-
-/* What Image.svelte shows in place of an image when images are off. */
-.image-placeholder {
-	@apply flex w-full items-center justify-center border border-current p-2 text-center text-sm opacity-60;
 }

@@ -114,7 +114,7 @@
 			.join(' ')
 	)
 
-	// data-section-behavior is read by a global :has() rule (in app.css) to apply
+	// data-section-behavior is read by a :has() rule in template.css to apply
 	// position:sticky to the BlockRenderer wrapper above us. Keeps the
 	// behaviour declarative without baking core/group logic into BlockRenderer.
 	let dataBehavior = $derived(sectionBehavior === 'stick' ? 'stick' : null)
@@ -145,25 +145,3 @@
 		{/each}
 	</div>
 {/if}
-
-<style>
-	/* All core-group wrappers are positioned so they share the same paint
-	   phase as sticky siblings. Without this, a sticky (positioned) sibling
-	   paints OVER non-sticky (static) later siblings even though they come
-	   later in DOM order — making non-sticky group backgrounds invisible
-	   under a sticky predecessor. */
-	:global(.core-group) {
-		position: relative;
-	}
-
-	/* Sticky-stack behaviour: when an inner CoreGroup div has data-section-behavior=stick,
-	   apply position:sticky to its BlockRenderer wrapper (the parent in the DOM).
-	   The wrapper sits as a sibling within <main>, which is the correct containing
-	   block for the stack effect (the inner div is too short to stick within).
-	   No explicit z-index — relying on tree-order paint within the same stack
-	   level so later siblings cover earlier ones. */
-	:global(.core-group:has(> [data-section-behavior='stick'])) {
-		position: sticky;
-		top: 0;
-	}
-</style>
