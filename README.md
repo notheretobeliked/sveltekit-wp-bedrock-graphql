@@ -146,6 +146,15 @@ Query images with the `ImageFields` fragment so every size comes back:
 - `priority` marks the main image of a page. Core image blocks get it
   automatically when they are the first image near the top.
 
+**Don't put `aspect-auto` on an image.** A lazy image goes out with
+`sizes="auto, …"`, and for such an image the browser ignores the file's own
+dimensions when laying it out; its shape comes from the `width` and `height`
+attributes. Tailwind's `aspect-auto` (`aspect-ratio: auto`) discards that shape
+and the image collapses to 150px high. For an image in its own shape, set no
+aspect class at all (`h-auto` is enough). To give it a fixed shape on some
+screens only, put the fixed shape on those screens (`max-md:aspect-square`)
+rather than resetting it on the others (`aspect-square md:aspect-auto`).
+
 Visitors choose how much image they are sent with
 `src/components/EnergySelector.svelte` (in the footer by default): none, low
 resolution or high, and optionally black and white. The choice is kept in their
