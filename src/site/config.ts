@@ -37,6 +37,12 @@ export const fontFamilyClasses: Record<string, string> = {
 }
 
 /**
+ * Blocks fade in as they scroll into view. `false` switches that off: every
+ * block is simply there. Leaving this out means `true`.
+ */
+export const reveal = true
+
+/**
  * Images. Every image starts small and sharpens once the page has loaded and
  * the visitor's energy setting is known. `strict: false` lets the one image a
  * block marks as the page's main image ship sharp in the page itself, which is

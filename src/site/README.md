@@ -11,7 +11,7 @@ template-owned file the site has changed anyway.
 | `fragments.graphql`              | GraphQL fields for the site's blocks and content types. Used by the page query and the preview query alike. Run `pnpm codegen` after editing. |
 | `server.ts`                      | Server hooks: `blockResolvers` (extra data per block), `extendPage`, `extendLayout`.                                                          |
 | `env.ts`                         | Environment variables the site reads beyond the template's.                                                                                   |
-| `config.ts`                      | Page language, and the classes for editor font sizes and families.                                                                            |
+| `config.ts`                      | Page language, published content types, the reveal animation, image loading, and the classes for editor font sizes and families.              |
 | `theme.css`                      | Design tokens: colors, fonts, sizes, breakpoints, the two content widths.                                                                     |
 | `fonts.css`                      | Web fonts.                                                                                                                                    |
 | `typography.css`                 | Base styles for prose elements.                                                                                                               |

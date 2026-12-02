@@ -7,6 +7,7 @@ import * as siteModule from '#site/config.ts'
  */
 interface SiteConfig {
 	contentTypes?: string[]
+	reveal?: boolean
 }
 
 // Copied, so a missing export is an absent key rather than a build warning.
@@ -18,3 +19,9 @@ const site: SiteConfig = { ...siteModule }
  * built ahead of time and listed in the sitemap.
  */
 export const contentTypes: string[] = site.contentTypes ?? ['PAGE', 'POST']
+
+/**
+ * Whether blocks fade in as they scroll into view. Sections an editor gave
+ * their own reveal or parallax in WordPress are not affected.
+ */
+export const reveal: boolean = site.reveal ?? true

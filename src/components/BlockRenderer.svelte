@@ -3,6 +3,7 @@
 	import { dev } from '$app/env'
 	import type { EditorBlock } from '#lib/types/wp-types.ts'
 	import { extractBlockClasses } from '#lib/utilities/block-attributes.ts'
+	import { reveal } from '#lib/site-config.ts'
 
 	// Block component imports
 	import CoreButton from './blocks/CoreButton.svelte'
@@ -196,10 +197,13 @@
 		}
 	})
 
-	// Scroll-triggered fade-in animation
+	// Scroll-triggered fade-in animation, unless the site switched it off
+	// (`reveal` in src/site/config.ts).
 	let isTopLevel = $derived(!block.parentClientId)
 	let shouldAnimate = $derived(
-		!options.selfAnimating && ((isTopLevel && !options.container) || staggerIndex !== undefined)
+		reveal &&
+			!options.selfAnimating &&
+			((isTopLevel && !options.container) || staggerIndex !== undefined)
 	)
 	let staggerDelay = $derived(staggerIndex !== undefined ? `${staggerIndex * 0.15}s` : '0s')
 
