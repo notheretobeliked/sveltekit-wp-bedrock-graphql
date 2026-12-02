@@ -112,6 +112,50 @@ export function presetToSpacing(value: string): string | null {
 	return null
 }
 
+/** A length an editor can type into a spacing control: `24px`, `1.5rem`, `0`. */
+const cssLength = /^(0|\d*\.?\d+(px|em|rem|%|vw|vh))$/
+
+export interface BlockGap {
+	/** Tailwind classes for gaps set from the spacing scale, e.g. `gap-6`. */
+	classes: string
+	/** Inline declarations for gaps typed in as a length, e.g. `gap:24px`. */
+	style: string | undefined
+}
+
+/**
+ * The gap an editor set on a block (`style.spacing.blockGap`). A block with no
+ * gap of its own gets nothing here: its gap is then whatever CSS says, which is
+ * where a site's default for that block lives (e.g. the --columns-gap token).
+ *
+ * One value is both gaps; newer Gutenberg saves `{ top, left }`, the gap between
+ * rows and the gap between columns.
+ */
+export function blockGap(raw: NonNullable<BlockStyle['spacing']>['blockGap']): BlockGap {
+	const classes: string[] = []
+	const style: string[] = []
+
+	const add = (value: unknown, utility: string, property: string) => {
+		if (value === undefined || value === null || value === '') return
+		const text = String(value).trim()
+		const tw = presetToSpacing(text)
+		if (tw) classes.push(`${utility}-${tw}`)
+		else if (text === '0') classes.push(`${utility}-0`)
+		else if (cssLength.test(text)) style.push(`${property}:${text}`)
+	}
+
+	if (raw && typeof raw === 'object') {
+		if (raw.top != null && raw.top === raw.left) add(raw.top, 'gap', 'gap')
+		else {
+			add(raw.top, 'gap-y', 'row-gap')
+			add(raw.left, 'gap-x', 'column-gap')
+		}
+	} else {
+		add(raw, 'gap', 'gap')
+	}
+
+	return { classes: classes.join(' '), style: style.length ? style.join(';') : undefined }
+}
+
 export function extractBlockClasses(block: object | null | undefined): BlockClasses {
 	const attributes = block as Record<string, unknown> | null | undefined
 	const result: BlockClasses = {

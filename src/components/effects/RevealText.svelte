@@ -5,6 +5,7 @@
 	interface Props {
 		children?: Snippet
 		class?: string
+		style?: string
 		trigger?: 'scroll-locked' | 'once-on-enter'
 		direction?: 'up' | 'from-left' | 'fade-only'
 		stagger?: number
@@ -14,6 +15,7 @@
 	let {
 		children,
 		class: className = '',
+		style,
 		trigger = 'once-on-enter',
 		direction = 'up',
 		stagger = 60,
@@ -137,6 +139,7 @@
 <div
 	bind:this={root}
 	class="section-reveal-text {className}"
+	{style}
 	data-section-trigger={trigger}
 	data-section-direction={direction}
 	data-section-behavior={dataSectionBehavior}

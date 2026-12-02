@@ -12,7 +12,7 @@ template-owned file the site has changed anyway.
 | `server.ts`                      | Server hooks: `blockResolvers` (extra data per block), `extendPage`, `extendLayout`.                                                          |
 | `env.ts`                         | Environment variables the site reads beyond the template's.                                                                                   |
 | `config.ts`                      | Page language, published content types, the reveal animation, image loading, and the classes for editor font sizes and families.              |
-| `theme.css`                      | Design tokens: colors, fonts, sizes, breakpoints, the two content widths.                                                                     |
+| `theme.css`                      | Design tokens: colors, fonts, sizes, breakpoints, the two content widths, the default gap between columns and between buttons.                |
 | `fonts.css`                      | Web fonts.                                                                                                                                    |
 | `typography.css`                 | Base styles for prose elements.                                                                                                               |
 | `site.css`                       | Any other site styles, and the color safelist.                                                                                                |

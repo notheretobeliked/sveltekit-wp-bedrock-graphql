@@ -206,7 +206,9 @@ fragment CommonBlockFields on EditorBlock {
 	... on CoreButtons {
 		attributes {
 			align
+			className
 			layout
+			style
 		}
 	}
 	... on CoreSpacer {

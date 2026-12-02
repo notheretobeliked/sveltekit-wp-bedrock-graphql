@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { BlockOf } from '#lib/types/wp-types.ts'
-	import { blockLayout, blockStyle } from '#lib/utilities/block-attributes.ts'
+	import { blockGap, blockLayout, blockStyle } from '#lib/utilities/block-attributes.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 	import RevealText from '#components/effects/RevealText.svelte'
 	import Parallax from '#components/effects/Parallax.svelte'
@@ -15,24 +15,8 @@
 
 	let children = $derived(block.children || [])
 
-	function presetToSpacing(value: string): string | null {
-		const match = value.match(/(?:var:preset\|)?spacing\|(\d+)/)
-		if (match) return String(parseInt(match[1], 10) / 10)
-		return null
-	}
-
-	let gapClass = $derived.by(() => {
-		const blockGap = blockStyle(attrs?.style)?.spacing?.blockGap
-		// Newer Gutenberg saves blockGap as { top, left }; we use top
-		// (row gap) for vertical stacking, falling back to left, then to
-		// the legacy string form.
-		const value =
-			blockGap && typeof blockGap === 'object' ? (blockGap.top ?? blockGap.left) : blockGap
-		if (value === undefined || value === null || value === '') return 'gap-0'
-		if (value === '0' || value === 0) return 'gap-0'
-		const tw = presetToSpacing(String(value))
-		return tw ? `gap-${tw}` : 'gap-0'
-	})
+	// A gap set in the editor; a group without one has none.
+	let gap = $derived(blockGap(blockStyle(attrs?.style)?.spacing?.blockGap))
 
 	let layoutType = $derived(blockLayout(attrs?.layout)?.type ?? null)
 
@@ -109,7 +93,7 @@
 	})
 
 	let wrapperClasses = $derived(
-		[layoutClasses, gapClass, sectionClasses, isConstrained ? 'section-group-constrained' : '']
+		[layoutClasses, gap.classes, sectionClasses, isConstrained ? 'section-group-constrained' : '']
 			.filter(Boolean)
 			.join(' ')
 	)
@@ -121,7 +105,7 @@
 </script>
 
 {#if sectionParallax}
-	<Parallax class={wrapperClasses} dataSectionBehavior={dataBehavior}>
+	<Parallax class={wrapperClasses} style={gap.style} dataSectionBehavior={dataBehavior}>
 		{#each children as childBlock, i}
 			<BlockRenderer block={childBlock} forceFull={childForceFull} staggerIndex={i} />
 		{/each}
@@ -129,6 +113,7 @@
 {:else if sectionReveal !== 'none'}
 	<RevealText
 		class={wrapperClasses}
+		style={gap.style}
 		trigger={sectionReveal}
 		direction={sectionRevealDirection}
 		stagger={sectionRevealStagger}
@@ -139,7 +124,7 @@
 		{/each}
 	</RevealText>
 {:else}
-	<div class={wrapperClasses} data-section-behavior={dataBehavior}>
+	<div class={wrapperClasses} style={gap.style} data-section-behavior={dataBehavior}>
 		{#each children as childBlock, i}
 			<BlockRenderer block={childBlock} forceFull={childForceFull} staggerIndex={i} />
 		{/each}

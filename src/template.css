@@ -6,7 +6,7 @@
 /* Classes BlockRenderer and the block components build at runtime from block
    attributes (spacing, gaps, column counts). Colors are safelisted per site in
    src/site/site.css. */
-@source inline("{pt,pr,pb,pl,mt,mr,mb,ml,gap}-{1,2,3,4,5,6,7,8} mb-0 md:grid-cols-{1,2,3,4,5,6}");
+@source inline("{pt,pr,pb,pl,mt,mr,mb,ml,gap,gap-x,gap-y}-{0,1,2,3,4,5,6,7,8} md:grid-cols-{1,2,3,4,5,6}");
 
 /* CoreCover: the BlockRenderer wrapper (.core-cover) should not apply its own
    padding/height — CoreCover handles these internally on its inner div */
@@ -61,6 +61,21 @@
 	   Children are capped to the site content width; alignfull/alignwide opt out. */
 	.section-group-constrained > *:not(.alignfull):not(.alignwide) {
 		@apply w-full max-w-content mx-auto;
+	}
+
+	/* Default gaps. A block with no gap of its own takes the site's token
+	   (src/site/theme.css), which is also the editor's default; a gap an editor
+	   sets on the block arrives as a gap-* utility or an inline style and wins. */
+	.wp-block-columns {
+		gap: var(--columns-gap, 1rem);
+	}
+	.wp-block-buttons {
+		gap: var(--buttons-gap, 0.5rem);
+	}
+
+	/* A cover with no padding of its own. */
+	.wp-block-cover {
+		@apply p-4;
 	}
 
 	/* All core-group wrappers are positioned so they share the same paint phase

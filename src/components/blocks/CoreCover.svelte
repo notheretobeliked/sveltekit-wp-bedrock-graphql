@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { BlockOf } from '#lib/types/wp-types.ts'
 	import {
+		blockGap,
 		blockStyle,
 		paddingClasses,
-		parseJsonAttribute,
-		presetToSpacing
+		parseJsonAttribute
 	} from '#lib/utilities/block-attributes.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 
@@ -26,16 +26,11 @@
 
 	let focalPoint = $derived(parseJsonAttribute<{ x?: number; y?: number }>(attrs?.focalPoint))
 
-	let spacingClasses = $derived.by(() => {
-		const spacing = blockStyle(attrs?.style)?.spacing
-		const tw = typeof spacing?.blockGap === 'string' ? presetToSpacing(spacing.blockGap) : null
-		return {
-			padding: paddingClasses(spacing?.padding).join(' '),
-			gap: tw ? `gap-${tw}` : ''
-		}
-	})
-
-	let paddingClass = $derived(spacingClasses.padding || 'p-4')
+	// Padding and gap set in the editor. Without a padding of its own the cover
+	// takes the default in template.css (.wp-block-cover).
+	let spacing = $derived(blockStyle(attrs?.style)?.spacing)
+	let paddingClass = $derived(paddingClasses(spacing?.padding).join(' '))
+	let gap = $derived(blockGap(spacing?.blockGap))
 
 	let inlineStyle = $derived.by(() => {
 		const parts: string[] = []
@@ -55,6 +50,8 @@
 			parts.push(`min-height: ${minHeight}${unit};`)
 		}
 
+		if (gap.style) parts.push(`${gap.style};`)
+
 		return parts.join(' ')
 	})
 
@@ -64,7 +61,7 @@
 </script>
 
 <div
-	class="core-cover relative flex items-center justify-center bg-cover h-full {textColorClass} {paddingClass} {spacingClasses.gap} {focalPoint
+	class="wp-block-cover core-cover relative flex h-full items-center justify-center bg-cover {textColorClass} {paddingClass} {gap.classes} {focalPoint
 		? ''
 		: 'bg-center'}"
 	style={inlineStyle}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { BlockOf, EditorBlock } from '#lib/types/wp-types.ts'
-	import { blockStyle } from '#lib/utilities/block-attributes.ts'
+	import { blockGap, blockStyle } from '#lib/utilities/block-attributes.ts'
 	import BlockRenderer from '#components/BlockRenderer.svelte'
 	import { getContext } from 'svelte'
 
@@ -15,12 +15,6 @@
 	// (and its Column children) should fill the available height.
 	const fillCtx = getContext<{ value: boolean } | undefined>('section-fill-height')
 	let fillHeight = $derived(fillCtx?.value === true)
-
-	function presetToSpacing(value: string): string | null {
-		const match = value.match(/(?:var:preset\|)?spacing\|(\d+)/)
-		if (match) return String(parseInt(match[1], 10) / 10)
-		return null
-	}
 
 	// Create CSS grid template columns from individual column widths.
 	// Convert percentages to fr units so gaps don't cause overflow
@@ -43,22 +37,29 @@
 
 	let isStackedOnMobile = $derived(attrs?.isStackedOnMobile ?? false)
 
-	let gapClass = $derived.by(() => {
-		const blockGap = blockStyle(attrs?.style)?.spacing?.blockGap
-		if (typeof blockGap === 'string') {
-			const tw = presetToSpacing(blockGap)
-			if (tw) return `gap-${tw}`
-		}
-		return 'gap-4'
-	})
+	// A gap set in the editor. Without one, the gap is the site's default: the
+	// --columns-gap token (src/site/theme.css), applied in template.css.
+	let gap = $derived(blockGap(blockStyle(attrs?.style)?.spacing?.blockGap))
 
 	let cssClasses = $derived(
-		`${attrs?.className || ''} corecolumns grid w-full ${gapClass} ${fillHeight ? 'h-full auto-rows-fr' : ''}`.trim()
+		[
+			attrs?.className,
+			'wp-block-columns corecolumns grid w-full',
+			gap.classes,
+			fillHeight && 'h-full auto-rows-fr'
+		]
+			.filter(Boolean)
+			.join(' ')
 	)
 	let gridStyle = $derived(
-		isStackedOnMobile
-			? `grid-template-columns: 1fr; --grid-columns: ${gridTemplateColumns};`
-			: `grid-template-columns: ${gridTemplateColumns};`
+		[
+			isStackedOnMobile
+				? `grid-template-columns: 1fr; --grid-columns: ${gridTemplateColumns}`
+				: `grid-template-columns: ${gridTemplateColumns}`,
+			gap.style
+		]
+			.filter(Boolean)
+			.join(';')
 	)
 	let children = $derived(block.children || [])
 </script>

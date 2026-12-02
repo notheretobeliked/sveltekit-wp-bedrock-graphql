@@ -5,10 +5,11 @@
 	interface Props {
 		children?: Snippet
 		class?: string
+		style?: string
 		dataSectionBehavior?: string | null
 	}
 
-	let { children, class: className = '', dataSectionBehavior = null }: Props = $props()
+	let { children, class: className = '', style, dataSectionBehavior = null }: Props = $props()
 
 	let root: HTMLDivElement | undefined = $state()
 
@@ -138,6 +139,6 @@
 	})
 </script>
 
-<div bind:this={root} class={className} data-section-behavior={dataSectionBehavior}>
+<div bind:this={root} class={className} {style} data-section-behavior={dataSectionBehavior}>
 	{@render children?.()}
 </div>
