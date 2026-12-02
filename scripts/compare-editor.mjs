@@ -17,7 +17,9 @@
  *   --backend <dir>     Bedrock root of the local backend (default ../wp-headless,
  *                       or the BACKEND_DIR environment variable)
  *   --site <url>        Running frontend (default http://localhost:5173)
- *   --width <px>        Viewport width (default 1440)
+ *   --width <px>        Width of the editor window (default 1440). The site is
+ *                       opened at the width of the editor's canvas, which is
+ *                       narrower by the sidebars, so both are at one breakpoint.
  *   --tolerance <px>    Differences up to this are ignored (default 1)
  *   --screenshots <dir> Save editor.png and site.png there
  *
@@ -164,17 +166,9 @@ await context.addCookies(
 	Object.entries(wp.cookies).map(([name, value]) => ({ name, value, domain: wp.host, path: '/' }))
 )
 
-// Frontend
-const site = await context.newPage()
-const response = await site.goto(siteUrl + pagePath, { waitUntil: 'networkidle' }).catch(() => null)
-if (!response?.ok()) {
-	console.error(`The frontend didn't answer at ${siteUrl + pagePath}. Is \`pnpm dev\` running?`)
-	await browser.close()
-	process.exit(2)
-}
-const siteItems = await site.evaluate(`(${collect})('.page-main')`)
-
-// Editor: the canvas is an iframe unless a block forces the legacy, non-iframed editor.
+// Editor first: the canvas is an iframe (unless a block forces the legacy,
+// non-iframed editor) and is narrower than the window, by the width of the
+// sidebars. Breakpoints follow the canvas, so its width is the one to compare at.
 const editor = await context.newPage()
 await editor.goto(wp.editor, { waitUntil: 'load' })
 await editor.waitForSelector('iframe[name="editor-canvas"], .is-root-container', { timeout: 30000 })
@@ -182,7 +176,42 @@ await editor.waitForTimeout(3000)
 const canvas =
 	editor.frames().find((frame) => frame.name() === 'editor-canvas') ?? editor.mainFrame()
 await canvas.waitForSelector('.is-root-container', { timeout: 15000 }).catch(() => {})
+const canvasWidth = await canvas.evaluate(() => window.innerWidth)
 const editorItems = await canvas.evaluate(`(${collect})('.is-root-container')`)
+
+// Frontend, in a window as wide as the editor's canvas, so both sides are at
+// the same breakpoint.
+const site = await context.newPage()
+await site.setViewportSize({ width: canvasWidth, height: 1000 })
+const siteAddress = siteUrl + pagePath
+let response
+try {
+	response = await site.goto(siteAddress, { waitUntil: 'load', timeout: 30000 })
+} catch (error) {
+	console.error(
+		`The frontend didn't load at ${siteAddress} (${String(error.message).split('\n')[0]}).\n` +
+			'Is `pnpm dev` running? Pass --site <url> if it is on another address.'
+	)
+	await browser.close()
+	process.exit(2)
+}
+if (!response?.ok()) {
+	const status = response?.status() ?? 'no response'
+	console.error(
+		`The frontend answered ${status} for ${siteAddress}.` +
+			(status === 404
+				? ' Is the page published, and is the frontend pointed at this backend?'
+				: ' Check the terminal running `pnpm dev`.')
+	)
+	await browser.close()
+	process.exit(2)
+}
+// Give late requests (fonts, images sharpening) a moment to finish, without
+// hanging on a page that never goes quiet: a video, a map, a polling widget.
+await site.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {
+	console.warn('The page was still loading things after 8s; measuring it as it is.')
+})
+const siteItems = await site.evaluate(`(${collect})('.page-main')`)
 
 if (screenshots) {
 	await site.screenshot({ path: path.join(screenshots, 'site.png'), fullPage: true })
@@ -231,7 +260,7 @@ const checks = [
 let problems = 0
 const done = []
 console.log(
-	`\n${pagePath}  (post ${wp.id}, ${width}px wide)\nThe site is the reference; "editor" is what to fix.\n`
+	`\n${pagePath}  (post ${wp.id}; editor window ${width}px, canvas and site ${canvasWidth}px wide)\nThe site is the reference; "editor" is what to fix.\n`
 )
 
 for (const pair of pairs) {
