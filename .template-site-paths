@@ -5,10 +5,12 @@
 # The site layer: blocks, GraphQL fields, server hooks, design, chrome
 src/site/**
 
-# Assets and site routes (API endpoints, extra pages). Routes the template ships
-# stay template-owned: +layout.*, +error.svelte, [...all], preview, plas,
-# sitemap.xml and robots.txt.
+# Assets and site routes: extra pages in the (site) group, which adds nothing to
+# their address, and API endpoints. Routes the template ships stay
+# template-owned: +layout.*, +error.svelte, [...all], preview, plas, sitemap.xml
+# and robots.txt.
 static/**
+src/routes/(site)/**
 src/routes/api/**
 
 # Configuration

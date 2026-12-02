@@ -11,6 +11,9 @@ export default defineConfig({
 			adapter: adapter(),
 			prerender: {
 				handleMissingId: 'warn',
+				// A site route (src/routes/(site)/) at the address of a WordPress page
+				// takes that address. Say so instead of failing the build.
+				handleEntryGeneratorMismatch: 'warn',
 				entries: ['/', '/sitemap.xml', '/robots.txt']
 			}
 		}),

@@ -98,6 +98,8 @@ src/
     +layout.svelte          # Root layout (site chrome, SEO meta)
     +layout.server.ts       # Loads the menu, once per build
     [...all]/               # Every WordPress page and post
+    (site)/                 # The site's own pages (see its README.md)
+    api/                    # The site's own endpoints
     preview/                # Preview mode for draft content
   components/
     BlockRenderer.svelte    # Maps block types to components (template + site)
@@ -154,8 +156,9 @@ exception. What each mode serves is decided in one function, `imageSources()`.
 ## Template and site
 
 This repo is a template. A site built from it keeps all of its own work in
-`src/site/` (plus `static/` and any extra routes), which the template never
-changes, so template updates merge without conflicts. `pnpm template:check`
+`src/site/` (plus `static/`, its own pages in `src/routes/(site)/` and its
+endpoints in `src/routes/api/`), which the template never changes, so template
+updates merge without conflicts. `pnpm template:check`
 lists any template-owned file a site has changed; the site-owned paths are in
 `.template-site-paths`.
 
