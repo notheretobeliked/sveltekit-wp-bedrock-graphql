@@ -11,10 +11,10 @@ template-owned file the site has changed anyway.
 | `fragments.graphql`              | GraphQL fields for the site's blocks and content types. Used by the page query and the preview query alike. Run `pnpm codegen` after editing. |
 | `server.ts`                      | Server hooks: `blockResolvers` (extra data per block), `extendPage`, `extendLayout`.                                                          |
 | `env.ts`                         | Environment variables the site reads beyond the template's.                                                                                   |
-| `config.ts`                      | Page language, published content types, the reveal animation, image loading, and the classes for editor font sizes and families.              |
+| `config.ts`                      | Page language, published content types, the reveal animation, image loading, and the classes for the font families an editor can pick.        |
 | `theme.css`                      | Design tokens: colors, fonts, sizes, breakpoints, the two content widths, the default gap between columns and between buttons.                |
 | `fonts.css`                      | Web fonts.                                                                                                                                    |
-| `typography.css`                 | Base styles for prose elements.                                                                                                               |
+| `typography.css`                 | Base styles for text blocks, and how font sizes step between breakpoints. See "Styling content" in the main README.                           |
 | `site.css`                       | Any other site styles, and the color safelist.                                                                                                |
 | `Header.svelte`, `Footer.svelte` | Site chrome.                                                                                                                                  |
 | `Head.svelte`                    | Favicons, manifest and other non-SEO head tags.                                                                                               |

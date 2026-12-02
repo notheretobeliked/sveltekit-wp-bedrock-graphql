@@ -1,5 +1,12 @@
-import { describe, it, expect } from 'vitest'
-import { classNames, textAlignClass } from './utilities'
+import { describe, it, expect, vi } from 'vitest'
+
+// Font families are the site's (src/site/config.ts). The test brings its own,
+// so it holds whatever a site configures.
+vi.mock('#site/config.ts', () => ({
+	fontFamilyClasses: { sans: 'font-sans', serif: 'font-serif' }
+}))
+
+const { classNames, textAlignClass } = await import('./utilities')
 
 describe('classNames', () => {
 	it('returns empty string when all args are null/undefined', () => {
@@ -7,23 +14,16 @@ describe('classNames', () => {
 		expect(classNames(undefined, undefined, undefined, undefined)).toBe('')
 	})
 
-	it('maps fontSize to responsive Tailwind classes', () => {
-		expect(classNames('xs', null, null, null)).toBe('text-xs')
-		expect(classNames('sm', null, null, null)).toBe('text-sm')
-		expect(classNames('base', null, null, null)).toBe('text-base')
-		expect(classNames('lg', null, null, null)).toBe('text-base md:text-lg')
-		expect(classNames('xl', null, null, null)).toBe('text-lg md:text-xl')
-		expect(classNames('2xl', null, null, null)).toBe('text-lg md:text-xl lg:text-2xl')
-		expect(classNames('3xl', null, null, null)).toBe('text-xl md:text-2xl lg:text-3xl')
-		expect(classNames('4xl', null, null, null)).toBe('text-2xl md:text-4xl')
+	it("maps fontSize to WordPress's own class for that size", () => {
+		expect(classNames('sm', null, null, null)).toBe('has-sm-font-size')
+		expect(classNames('lg', null, null, null)).toBe('has-lg-font-size')
+		// WordPress separates digits from letters in the class name.
+		expect(classNames('2xl', null, null, null)).toBe('has-2-xl-font-size')
 	})
 
-	it('ignores unknown fontSize values', () => {
-		expect(classNames('unknown', null, null, null)).toBe('')
-	})
-
-	it('maps fontFamily to Tailwind class', () => {
+	it("maps fontFamily to the site's class for that family", () => {
 		expect(classNames(null, null, null, 'sans')).toBe('font-sans')
+		expect(classNames(null, null, null, 'serif')).toBe('font-serif')
 	})
 
 	it('ignores unknown fontFamily values', () => {
@@ -43,7 +43,7 @@ describe('classNames', () => {
 
 	it('combines multiple attributes', () => {
 		const result = classNames('lg', 'white', 'center', 'sans')
-		expect(result).toBe('text-base md:text-lg font-sans text-center text-white')
+		expect(result).toBe('has-lg-font-size font-sans text-center text-white')
 	})
 })
 

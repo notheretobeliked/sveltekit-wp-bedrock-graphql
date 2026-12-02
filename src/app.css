@@ -9,3 +9,6 @@
 @import './template.css';
 /* The site's own styles come last so they can override anything above. */
 @import './site/site.css';
+/* The build appends the .has-{size}-font-size rules here, one per --text-* token
+   in site/theme.css (the fontSizes plugin in vite.config.ts). They are in the
+   utilities layer, so where they sit doesn't matter. */

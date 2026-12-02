@@ -177,6 +177,51 @@ The file name is the block's GraphQL type (`acf/my-block` is `AcfMyBlock`); it i
 registered automatically. The component receives the block as its `block` prop.
 See `src/site/blocks/README.md`.
 
+## Styling content, on the site and in the editor at once
+
+`src/site/theme.css`, `fonts.css` and `typography.css` are shared with the
+backend theme (`resources/css/site/`, byte-identical), so the block editor draws
+content the way the site does.
+
+**Text blocks** render with the class WordPress gives them in the editor:
+`wp-block-paragraph`, `wp-block-heading`, `wp-block-list`, `wp-block-quote`,
+`wp-block-image`, `wp-block-post-title`. Write prose rules in `typography.css`
+against those classes and they apply in both places, without touching the
+header, the footer or your own components the way a bare `p` selector would:
+
+```css
+.wp-block-paragraph {
+	@apply mb-4 text-base;
+}
+```
+
+**Font sizes.** A block with a size picked in WordPress carries
+`has-{size}-font-size`, as it does in WordPress. The rule for each class is
+generated at build time from the `--text-*` tokens in `theme.css`, on both
+sides, so a plain size needs no CSS and no configuration. To change a size at a
+breakpoint, set `--block-font-size` and `--block-line-height` on its class in
+`typography.css`:
+
+```css
+/* "lg" text is body-sized on small screens */
+@media (width < theme(--breakpoint-md)) {
+	.has-lg-font-size {
+		--block-font-size: var(--text-base);
+		--block-line-height: var(--text-base--line-height);
+	}
+}
+```
+
+That is all it takes in the editor too. WordPress draws a size there with an
+`!important` rule that reads its own `--wp--preset--font-size--…` property; the
+generated rule points that property at the same value, so yours wins without
+`!important`. WordPress separates digits from letters in the class name: the
+`2xl` size is `has-2-xl-font-size`.
+
+**Default gaps.** `--columns-gap` and `--buttons-gap` in `theme.css` are the gap
+of a Columns or Buttons block that has none of its own. A gap an editor sets on
+the block wins.
+
 ## Checking the editor against the site
 
 `pnpm compare:editor <path>` opens a page in the WordPress block editor and on

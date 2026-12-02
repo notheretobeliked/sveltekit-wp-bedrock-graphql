@@ -1,8 +1,13 @@
-import { fontFamilyClasses, fontSizeClasses } from '#site/config.ts'
+import { fontFamilyClasses } from '#site/config.ts'
+import { fontSizeClass } from '#lib/font-sizes.js'
 
 /**
- * Generates Tailwind classes only for explicitly set block attributes.
- * Returns empty strings for unset values, allowing global CSS to handle defaults.
+ * Classes for a block's explicitly set attributes. Unset values add nothing,
+ * leaving the defaults to CSS.
+ *
+ * A font size becomes the class WordPress itself uses, `has-{size}-font-size`.
+ * The rule for each size is generated from the site's --text-* tokens
+ * (lib/font-sizes.js); a site adjusts a size in its shared typography.css.
  */
 export const classNames = (
 	fontSize: string | null | undefined,
@@ -12,11 +17,11 @@ export const classNames = (
 ) => {
 	const classes: string[] = []
 
-	// Sizes and families are the site's (src/site/config.ts); unknown slugs add nothing.
-	if (fontSize && fontSizeClasses[fontSize]) {
-		classes.push(fontSizeClasses[fontSize])
+	if (fontSize) {
+		classes.push(fontSizeClass(fontSize))
 	}
 
+	// Families are the site's (src/site/config.ts); unknown slugs add nothing.
 	if (fontFamily && fontFamilyClasses[fontFamily]) {
 		classes.push(fontFamilyClasses[fontFamily])
 	}

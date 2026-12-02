@@ -13,22 +13,6 @@ export const lang = 'en'
 export const contentTypes = ['PAGE', 'POST']
 
 /**
- * Classes for the font sizes an editor can pick in WordPress. Keys are the size
- * slugs from theme.css (`--text-lg` is `lg`); values are the classes a block
- * with that size gets, so large sizes can step down on small screens.
- */
-export const fontSizeClasses: Record<string, string> = {
-	xs: 'text-xs',
-	sm: 'text-sm',
-	base: 'text-base',
-	lg: 'text-base md:text-lg',
-	xl: 'text-lg md:text-xl',
-	'2xl': 'text-lg md:text-xl lg:text-2xl',
-	'3xl': 'text-xl md:text-2xl lg:text-3xl',
-	'4xl': 'text-2xl md:text-4xl'
-}
-
-/**
  * Classes for the font families an editor can pick. Keys are the family slugs
  * from theme.css (`--font-sans` is `sans`).
  */
