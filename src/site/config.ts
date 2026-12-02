@@ -6,6 +6,13 @@
 export const lang = 'en'
 
 /**
+ * The WordPress content types this site publishes: built ahead of time and
+ * listed in the sitemap. GraphQL names in capitals; a custom post type goes by
+ * its `graphql_plural_name` (`PROJECTS`). Leaving this out means pages and posts.
+ */
+export const contentTypes = ['PAGE', 'POST']
+
+/**
  * Classes for the font sizes an editor can pick in WordPress. Keys are the size
  * slugs from theme.css (`--text-lg` is `lg`); values are the classes a block
  * with that size gets, so large sizes can step down on small screens.

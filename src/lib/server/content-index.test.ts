@@ -8,6 +8,9 @@ vi.mock('#lib/utilities/graphql.ts', () => ({
 	assertGraphQLSucceeded: () => {}
 }))
 
+// The content types are the site's (src/site/config.ts); the test sets its own.
+vi.mock('#site/config.ts', () => ({ contentTypes: ['PAGE', 'PROJECTS'] }))
+
 const { fetchPublishedContent, indexable, uriToParam } = await import('./content-index')
 
 function page(nodes: unknown[], hasNextPage: boolean, endCursor: string | null = null) {
@@ -40,8 +43,10 @@ describe('fetchPublishedContent', () => {
 		const items = await fetchPublishedContent()
 
 		expect(graphqlQuery).toHaveBeenCalledTimes(2)
-		expect(graphqlQuery.mock.calls[0][1]).toEqual({ after: null })
-		expect(graphqlQuery.mock.calls[1][1]).toEqual({ after: 'cursor-1' })
+		// Asks for the site's content types on every page of results.
+		const contentTypes = ['PAGE', 'PROJECTS']
+		expect(graphqlQuery.mock.calls[0][1]).toEqual({ after: null, contentTypes })
+		expect(graphqlQuery.mock.calls[1][1]).toEqual({ after: 'cursor-1', contentTypes })
 		expect(items).toEqual([
 			{ uri: '/', modifiedGmt: '2026-09-01T10:00:00', noindex: false },
 			{ uri: '/hidden/', modifiedGmt: null, noindex: true },

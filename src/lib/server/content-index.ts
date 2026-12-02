@@ -1,5 +1,6 @@
 import { Sitemap as SitemapQuery } from '#lib/graphql/documents.ts'
 import { assertGraphQLSucceeded, checkResponse, graphqlQuery } from '#lib/utilities/graphql.ts'
+import { contentTypes } from '#lib/site-config.ts'
 
 export interface IndexedContent {
 	uri: string
@@ -19,15 +20,16 @@ interface SitemapPage {
 const MAX_PAGES = 100
 
 /**
- * Every published page and post, following the GraphQL cursor until the end.
- * Items without a URI (e.g. the posts page placeholder) are skipped.
+ * Everything published in the site's content types (pages and posts unless
+ * src/site/config.ts says otherwise), following the GraphQL cursor until the
+ * end. Items without a URI (e.g. the posts page placeholder) are skipped.
  */
 export async function fetchPublishedContent(): Promise<IndexedContent[]> {
 	const items: IndexedContent[] = []
 	let after: string | null = null
 
 	for (let page = 0; page < MAX_PAGES; page++) {
-		const response = await graphqlQuery(SitemapQuery, { after })
+		const response = await graphqlQuery(SitemapQuery, { after, contentTypes })
 		checkResponse(response)
 
 		const json = await response.json()

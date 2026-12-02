@@ -1,8 +1,9 @@
 # Published content, paginated. Feeds both the sitemap (indexable items only)
 # and the catch-all route's prerender entries (everything, including hidden
 # pages that nothing links to).
-query Sitemap($after: String) {
-	contentNodes(first: 100, after: $after, where: { contentTypes: [PAGE, POST], status: PUBLISH }) {
+# Which content types is the site's choice: `contentTypes` in src/site/config.ts.
+query Sitemap($after: String, $contentTypes: [ContentTypeEnum]) {
+	contentNodes(first: 100, after: $after, where: { contentTypes: $contentTypes, status: PUBLISH }) {
 		pageInfo {
 			hasNextPage
 			endCursor

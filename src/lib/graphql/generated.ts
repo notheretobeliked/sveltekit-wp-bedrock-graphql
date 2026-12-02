@@ -18745,6 +18745,7 @@ export type PreviewByIdQuery = { __typename?: 'RootQuery', contentNode?: { __typ
 
 export type SitemapQueryVariables = Exact<{
   after?: InputMaybe<Scalars['String']['input']>;
+  contentTypes?: InputMaybe<Array<InputMaybe<ContentTypeEnum>> | InputMaybe<ContentTypeEnum>>;
 }>;
 
 
@@ -19459,11 +19460,11 @@ export const PreviewByIdDocument = gql`
 }
     ${ContentFieldsFragmentDoc}`;
 export const SitemapDocument = gql`
-    query Sitemap($after: String) {
+    query Sitemap($after: String, $contentTypes: [ContentTypeEnum]) {
   contentNodes(
     first: 100
     after: $after
-    where: {contentTypes: [PAGE, POST], status: PUBLISH}
+    where: {contentTypes: $contentTypes, status: PUBLISH}
   ) {
     pageInfo {
       hasNextPage
