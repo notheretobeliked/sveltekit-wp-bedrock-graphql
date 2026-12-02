@@ -19,6 +19,7 @@ template-owned file the site has changed anyway.
 | `Header.svelte`, `Footer.svelte` | Site chrome.                                                                                                                                  |
 | `Head.svelte`                    | Favicons, manifest and other non-SEO head tags.                                                                                               |
 | `PageBody.svelte`                | The wrapper around a page's blocks.                                                                                                           |
+| `ErrorPage.svelte`               | What a visitor sees when a page is missing or fails to load.                                                                                  |
 
 ## Shared with the backend
 

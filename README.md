@@ -93,7 +93,7 @@ src/
     fragments.graphql       # GraphQL fields for the site's blocks and content types
     server.ts               # Block resolvers, extendPage, extendLayout
     theme.css               # Design tokens, shared with the backend theme
-    Header.svelte, Footer.svelte, Head.svelte, PageBody.svelte
+    Header.svelte, Footer.svelte, Head.svelte, PageBody.svelte, ErrorPage.svelte
   routes/
     +layout.svelte          # Root layout (site chrome, SEO meta)
     +layout.server.ts       # Loads the menu, once per build
