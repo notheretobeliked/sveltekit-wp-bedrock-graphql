@@ -227,7 +227,10 @@ That is all it takes in the editor too. WordPress draws a size there with an
 `!important` rule that reads its own `--wp--preset--font-size--…` property; the
 generated rule points that property at the same value, so yours wins without
 `!important`. WordPress separates digits from letters in the class name: the
-`2xl` size is `has-2-xl-font-size`.
+`2xl` size is `has-2-xl-font-size`. The same goes for a site's own display
+class on a block that also has a picked size, say a hero headline the site
+draws at `10vw`: in the editor WordPress's rule beats a plain `font-size`, so
+set `--block-font-size` (and `--block-line-height`) in that class instead.
 
 **Buttons** render with WordPress's markup, `.wp-block-button >
 .wp-block-button__link`, and are styled in `src/site/buttons.css`, the fourth
